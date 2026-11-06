@@ -143,13 +143,9 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                 </text>
               </g>
               {/* Ojos y mirada */}
-              <g fill="none" stroke="#E0F2FE" strokeWidth="1.8" strokeOpacity="0.7">
-                <circle cx="1169" cy="410" r="15" />
-                <circle cx="1289" cy="412" r="15" />
-              </g>
-              <g fill="#E0F2FE" fillOpacity="0.9">
-                <circle cx="1169" cy="410" r="3" />
-                <circle cx="1289" cy="412" r="3" />
+              <g fill="none" stroke="#E0F2FE" strokeWidth="1.6" strokeOpacity="0.6">
+                <ellipse cx="1167" cy="415" rx="34" ry="15" />
+                <ellipse cx="1290" cy="417" rx="34" ry="15" />
               </g>
               {/* Mirada: sale del borde inferior del recuadro hacia la pantalla */}
               <circle cx="1205" cy="585" r="5" fill="#67E8F9" />

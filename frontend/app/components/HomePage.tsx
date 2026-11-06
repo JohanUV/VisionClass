@@ -119,10 +119,6 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                     <feMergeNode in="SourceGraphic" />
                   </feMerge>
                 </filter>
-                <linearGradient id="hero-gaze" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#67E8F9" stopOpacity="0.9" />
-                  <stop offset="1" stopColor="#67E8F9" stopOpacity="0" />
-                </linearGradient>
               </defs>
               {/* Recuadro del rostro */}
               <rect x="1050" y="225" width="310" height="360" rx="22" fill="#67E8F9" fillOpacity="0.04" stroke="#E0F2FE" strokeOpacity="0.25" strokeWidth="1.5" />
@@ -142,18 +138,6 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                   Rostro · confianza 0,97
                 </text>
               </g>
-              {/* Ojos y mirada */}
-              <path
-                d="M1137 432 Q1167 444 1197 432 M1260 434 Q1290 446 1320 434"
-                fill="none"
-                stroke="#E0F2FE"
-                strokeWidth="2"
-                strokeOpacity="0.75"
-                strokeLinecap="round"
-              />
-              {/* Mirada: sale del borde inferior del recuadro hacia la pantalla */}
-              <circle cx="1205" cy="585" r="5" fill="#67E8F9" />
-              <path d="M1205 585 Q1250 690 1470 770" fill="none" stroke="url(#hero-gaze)" strokeWidth="3" strokeLinecap="round" />
             </svg>
             {/* Indicadores ilustrativos */}
             <div className="hidden lg:block absolute right-8 top-[42%] w-80 rounded-2xl bg-slate-950/50 p-4 shadow-2xl shadow-black/40 ring-1 ring-white/15 backdrop-blur-xl">

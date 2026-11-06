@@ -1,5 +1,6 @@
 "use client";
 
+import { EvidenceNotice } from "@/app/components/shared/EvidenceNotice";
 import { useEffect, useMemo, useState } from "react";
 import { Users, Eye, TrendingUp, BookOpen } from "lucide-react";
 import {
@@ -191,8 +192,9 @@ export function EstadisticasProfesor() {
       <div className="mb-8">
         <h1 className="text-3xl mb-2">Estadísticas del docente</h1>
         <p className="text-muted-foreground">
-          Análisis del rendimiento y la atención basada en actividad real de los estudiantes.
+          Rendimiento académico y evidencia observable agregada de tus cursos.
         </p>
+        <EvidenceNotice className="mt-4" />
       </div>
 
       {error && (

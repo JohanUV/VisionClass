@@ -1,5 +1,6 @@
 "use client";
 
+import { EvidenceNotice } from "@/app/components/shared/EvidenceNotice";
 import { useEffect, useMemo, useState } from "react";
 import { Users, BookOpen, TrendingUp, Eye, Power } from "lucide-react";
 import { Switch } from "../../ui/switch";
@@ -140,7 +141,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
               image:
                 meta.thumbnail ||
                 c.thumbnail ||
-                "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800",
+                "/brand/course-placeholder.svg",
               students: courseEnrollments.length,
               avgAttention: average(attentionValues),
               lessonsCompleted: progressValues.length ? `${average(progressValues)}%` : "Sin progreso",
@@ -245,6 +246,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+      <EvidenceNotice />
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
@@ -287,12 +289,12 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
             <span className="text-sm text-muted-foreground">Promedio</span>
           </div>
           <div className="text-2xl mb-1">{avgAttention === null ? "—" : `${avgAttention}%`}</div>
-          <div className="text-sm text-muted-foreground">Atención General</div>
+          <div className="text-sm text-muted-foreground">Atención general</div>
         </div>
       </div>
 
       <div>
-        <h2 className="text-2xl mb-4">Mis Cursos</h2>
+        <h2 className="text-2xl mb-4">Mis cursos</h2>
         {error && <p role="alert" className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}
         {courses.length === 0 && !loading && (
           <div className="bg-card rounded-xl p-6 shadow-sm border text-sm text-muted-foreground">
@@ -354,7 +356,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
                     <div className="flex items-center gap-2">
                       <Eye className="w-5 h-5 text-muted-foreground" />
                       <div>
-                        <div className="text-sm text-muted-foreground">Atención Prom.</div>
+                        <div className="text-sm text-muted-foreground">Atención prom.</div>
                         <div>{course.avgAttention === null ? "—" : `${course.avgAttention}%`}</div>
                       </div>
                     </div>
@@ -378,7 +380,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
                       className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm"
                       onClick={() => setSelectedDetails(course)}
                     >
-                      Ver Detalles
+                      Ver detalles
                     </button>
                     <button
                       className="px-4 py-2 bg-muted text-foreground rounded-lg hover:bg-muted/80 transition-colors text-sm"
@@ -390,7 +392,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
                         goToTab("materiales");
                       }}
                     >
-                      Subir Material
+                      Subir material
                     </button>
                     <button
                       className="px-4 py-2 bg-muted text-foreground rounded-lg hover:bg-muted/80 transition-colors text-sm"
@@ -479,7 +481,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
             <div className="space-y-3">
               <div className="rounded-lg overflow-hidden border border-border">
                 <ImageWithFallback
-                  src={selectedDetails.image || "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800"}
+                  src={selectedDetails.image || "/brand/course-placeholder.svg"}
                   alt={selectedDetails.title}
                   className="w-full h-40 object-cover"
                 />
@@ -511,14 +513,14 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
       )}
 
       <div className="bg-primary/10 rounded-xl p-6">
-        <h3 className="mb-4">Acciones Rápidas</h3>
+        <h3 className="mb-4">Acciones rápidas</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <button
             className="bg-card p-4 rounded-lg hover:shadow-md transition-shadow text-left"
             onClick={() => goToTab("materiales")}
           >
             <BookOpen className="w-8 h-8 text-primary mb-2" />
-            <div className="mb-1">Crear Nuevo Curso</div>
+            <div className="mb-1">Crear nuevo curso</div>
             <p className="text-sm text-muted-foreground">Configura un nuevo curso</p>
           </button>
           <button
@@ -526,7 +528,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
             onClick={() => goToTab("estadisticas")}
           >
             <Users className="w-8 h-8 text-success mb-2" />
-            <div className="mb-1">Ver Estudiantes</div>
+            <div className="mb-1">Ver estudiantes</div>
             <p className="text-sm text-muted-foreground">Lista de todos los estudiantes</p>
           </button>
           <button
@@ -534,7 +536,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
             onClick={() => goToTab("estadisticas")}
           >
             <Eye className="w-8 h-8 text-primary mb-2" />
-            <div className="mb-1">Reportes de Atención</div>
+            <div className="mb-1">Reportes de atención</div>
             <p className="text-sm text-muted-foreground">Análisis detallados</p>
           </button>
         </div>

@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import { Button } from "../../ui/button";
+import { EvidenceNotice } from "@/app/components/shared/EvidenceNotice";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../ui/tabs";
 import { Progress } from "../../ui/progress";
 import { Badge } from "../../ui/badge";
@@ -79,23 +80,24 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
 
   return (
     <section className="space-y-8">
-      <div className="flex items-start justify-between">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h1 className="text-3xl mb-2">Análisis Institucional</h1>
-          <p className="text-muted-foreground">Métricas agregadas, análisis predictivo y gestión de privacidad</p>
+          <h1 className="text-3xl mb-2">Análisis institucional</h1>
+          <p className="text-muted-foreground">Métricas agregadas, análisis exploratorio y gestión de privacidad</p>
+          <EvidenceNotice className="mt-4" />
         </div>
         <Button variant="outline" size="sm">
           <Download className="w-4 h-4 mr-2" />
-          Exportar Reporte Institucional
+          Exportar reporte institucional
         </Button>
       </div>
 
       <Tabs defaultValue="metrics" className="space-y-8">
         <TabsList className="bg-card p-1 rounded-lg shadow-sm">
-          <TabsTrigger value="metrics">Métricas por Categoría de curso</TabsTrigger>
-          <TabsTrigger value="prediction">Análisis Predictivo</TabsTrigger>
-          <TabsTrigger value="research">Permisos de Investigación</TabsTrigger>
-          <TabsTrigger value="privacy">Políticas de Privacidad</TabsTrigger>
+          <TabsTrigger value="metrics">Métricas por categoría de curso</TabsTrigger>
+          <TabsTrigger value="prediction">Análisis exploratorio</TabsTrigger>
+          <TabsTrigger value="research">Permisos de investigación</TabsTrigger>
+          <TabsTrigger value="privacy">Políticas de privacidad</TabsTrigger>
         </TabsList>
 
         <TabsContent value="metrics" className="space-y-8">
@@ -141,7 +143,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                       ) : 0}
                   %
                 </div>
-                <div className="text-sm text-muted-foreground">Atención Promedio</div>
+                <div className="text-sm text-muted-foreground">Atención promedio</div>
               </div>
 
               <div className="bg-card rounded-xl p-6 shadow-sm">
@@ -157,7 +159,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                       ) : 0}
                   %
                 </div>
-                <div className="text-sm text-muted-foreground">Riesgo de Deserción</div>
+                <div className="text-sm text-muted-foreground">Riesgo de deserción</div>
               </div>
             </div>
 
@@ -181,7 +183,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
 
           <div className="bg-card rounded-xl shadow-sm overflow-hidden">
             <div className="p-6 border-b">
-              <h3 className="text-lg">Comparativa por Categoría de curso</h3>
+              <h3 className="text-lg">Comparativa por categoría de curso</h3>
             </div>
             <div className="divide-y">
               {filteredFaculty.map((faculty) => (
@@ -205,28 +207,28 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
 
                   <div className="grid md:grid-cols-4 gap-4">
                     <div>
-                      <div className="text-sm text-muted-foreground mb-2">Atención Promedio</div>
+                      <div className="text-sm text-muted-foreground mb-2">Atención promedio</div>
                       <div className="flex items-center gap-2">
                         <div className="text-2xl text-primary">{faculty.avgAttention}%</div>
                       </div>
                       <Progress value={faculty.avgAttention} className="h-2 mt-2" />
                     </div>
                     <div>
-                      <div className="text-sm text-muted-foreground mb-2">Calificación Promedio</div>
+                      <div className="text-sm text-muted-foreground mb-2">Calificación promedio</div>
                       <div className="flex items-center gap-2">
                         <div className="text-2xl text-primary">{faculty.avgGrade}%</div>
                       </div>
                       <Progress value={faculty.avgGrade} className="h-2 mt-2" />
                     </div>
                     <div>
-                      <div className="text-sm text-muted-foreground mb-2">Tasa de Completación</div>
+                      <div className="text-sm text-muted-foreground mb-2">Tasa de completación</div>
                       <div className="flex items-center gap-2">
                         <div className="text-2xl text-success">{faculty.completionRate}%</div>
                       </div>
                       <Progress value={faculty.completionRate} className="h-2 mt-2" />
                     </div>
                     <div>
-                      <div className="text-sm text-muted-foreground mb-2">Riesgo de Deserción</div>
+                      <div className="text-sm text-muted-foreground mb-2">Riesgo de deserción</div>
                       <div className="flex items-center gap-2">
                         <div className="text-2xl text-destructive">{faculty.dropoutRisk}%</div>
                       </div>
@@ -242,7 +244,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
           </div>
 
           <div className="bg-card rounded-xl p-6 shadow-sm">
-            <h3 className="text-lg mb-6">Evolución Institucional</h3>
+            <h3 className="text-lg mb-6">Evolución institucional</h3>
             <ResponsiveContainer width="100%" height={350}>
               <AreaChart data={institutionalTrend}>
                 <defs>
@@ -290,9 +292,9 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                 <AlertTriangle className="w-8 h-8 text-destructive" />
               </div>
               <div>
-                <h2 className="text-2xl mb-2">Análisis Predictivo de Deserción Estudiantil</h2>
+                <h2 className="text-2xl mb-2">Análisis exploratorio de deserción estudiantil</h2>
                 <p className="text-muted-foreground">
-                  IA identifica estudiantes en riesgo basándose en métricas de atención, asistencia y rendimiento
+                  Estimación heurística experimental a partir de evidencia observable, actividad y rendimiento. No es una predicción validada: requiere revisión humana antes de cualquier acción.
                 </p>
               </div>
             </div>
@@ -308,9 +310,9 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
               <div className="text-3xl text-destructive mb-1">
                 {dropoutPrediction.filter((item) => item.riskLevel === "critical").length}
               </div>
-              <div className="text-sm text-muted-foreground mb-3">Estudiantes en Riesgo Crítico</div>
+              <div className="text-sm text-muted-foreground mb-3">Estudiantes en riesgo crítico</div>
               <Button size="sm" variant="destructive" className="w-full">
-                Ver Lista Completa
+                Ver lista completa
               </Button>
             </div>
 
@@ -323,9 +325,9 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
               <div className="text-3xl text-warning mb-1">
                 {dropoutPrediction.filter((item) => item.riskLevel === "high").length}
               </div>
-              <div className="text-sm text-muted-foreground mb-3">Riesgo Alto</div>
+              <div className="text-sm text-muted-foreground mb-3">Riesgo alto</div>
               <Button size="sm" className="w-full bg-warning text-[var(--warning-foreground)] hover:bg-warning/90">
-                Ver Lista Completa
+                Ver lista completa
               </Button>
             </div>
 
@@ -338,15 +340,15 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
               <div className="text-3xl text-warning mb-1">
                 {dropoutPrediction.filter((item) => item.riskLevel === "medium").length}
               </div>
-              <div className="text-sm text-muted-foreground mb-3">Riesgo Medio</div>
+              <div className="text-sm text-muted-foreground mb-3">Riesgo medio</div>
               <Button size="sm" variant="outline" className="w-full">
-                Ver Lista Completa
+                Ver lista completa
               </Button>
             </div>
           </div>
 
           <div>
-            <h3 className="text-lg mb-6">Casos Prioritarios - Intervención Recomendada</h3>
+            <h3 className="text-lg mb-6">Casos para revisión humana</h3>
             <div className="space-y-4">
               {dropoutPrediction.map((caseItem) => {
                 const styles = getRiskStyles(caseItem.riskLevel);
@@ -367,7 +369,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                     </div>
 
                     <div className="mb-4">
-                      <div className="text-sm mb-2">Factores de Riesgo Detectados:</div>
+                      <div className="text-sm mb-2">Factores considerados:</div>
                       <ul className="space-y-2">
                         {caseItem.factors.map((factor, idx) => (
                           <li key={idx} className="flex items-start gap-2 text-sm text-foreground">
@@ -380,7 +382,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
 
                     <div className="bg-primary/10 rounded-lg p-4 mb-4">
                       <div className="text-sm mb-1">
-                        <strong>Recomendación Automática:</strong>
+                        <strong>Sugerencia heurística (requiere revisión):</strong>
                       </div>
                       <p className="text-sm text-primary">{caseItem.recommendation}</p>
                     </div>
@@ -388,10 +390,10 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                     <div className="flex flex-wrap items-center gap-2">
                       <Button size="sm">Asignar a Tutor</Button>
                       <Button size="sm" variant="outline">
-                        Programar Reunión
+                        Programar reunión
                       </Button>
                       <Button size="sm" variant="outline">
-                        Ver Perfil Completo
+                        Ver perfil completo
                       </Button>
                     </div>
                   </div>
@@ -411,7 +413,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
             <div className="p-6 border-b">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-lg mb-1">Solicitudes de Acceso a Datos</h3>
+                  <h3 className="text-lg mb-1">Solicitudes de acceso a datos</h3>
                   <p className="text-sm text-muted-foreground">
                     Gestión de permisos para proyectos de investigación
                   </p>
@@ -438,16 +440,16 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
 
                   <div className="grid md:grid-cols-2 gap-4 mb-4">
                     <div className="bg-muted rounded-lg p-4">
-                      <div className="text-sm mb-1 text-muted-foreground">Datos Solicitados:</div>
+                      <div className="text-sm mb-1 text-muted-foreground">Datos solicitados:</div>
                       <div className="text-sm">{request.data_requested}</div>
                     </div>
                     <div className="bg-muted rounded-lg p-4">
-                      <div className="text-sm mb-1 text-muted-foreground">Aprobación Ética:</div>
+                      <div className="text-sm mb-1 text-muted-foreground">Aprobación ética:</div>
                       <div className="flex items-center gap-2">
                         {request.ethics_approval ? (
                           <>
                             <Badge className="bg-success text-[var(--success-foreground)]">Aprobado</Badge>
-                            <span className="text-sm">Comité de Ética</span>
+                            <span className="text-sm">Comité de ética</span>
                           </>
                         ) : (
                           <>
@@ -468,7 +470,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                         Rechazar
                       </Button>
                       <Button size="sm" variant="outline">
-                        Solicitar Más Información
+                        Solicitar más información
                       </Button>
                     </div>
                   )}
@@ -488,7 +490,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                 <Shield className="w-8 h-8 text-primary-foreground" />
               </div>
               <div>
-                <h2 className="text-2xl mb-2">Configuración de Políticas de Privacidad</h2>
+                <h2 className="text-2xl mb-2">Configuración de políticas de privacidad</h2>
                 <p className="text-primary-foreground/80">
                   Administra los parámetros institucionales de privacidad configurados en la plataforma
                 </p>
@@ -509,7 +511,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
 
                 <div className="flex flex-col md:flex-row md:items-end gap-4">
                   <div className="flex-1">
-                    <div className="text-sm text-muted-foreground mb-2">Configuración Actual:</div>
+                    <div className="text-sm text-muted-foreground mb-2">Configuración actual:</div>
                     <Select value={resolvePolicyValue(policy)} onValueChange={(value) => handlePolicyChange(policy, value)}>
                       <SelectTrigger>
                         <SelectValue />
@@ -524,7 +526,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                     </Select>
                   </div>
                   <Button size="sm" variant="outline" className="md:mb-1" onClick={() => onUpdatePolicy(policy.id, resolvePolicyValue(policy))}>
-                    Guardar Cambios
+                    Guardar cambios
                   </Button>
                 </div>
               </div>
@@ -540,7 +542,7 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-warning flex-shrink-0 mt-0.5" />
               <div>
-                <div className="mb-1 text-warning">Aviso Importante</div>
+                <div className="mb-1 text-warning">Aviso importante</div>
                 <p className="text-sm text-warning">
                   Los cambios en las políticas de privacidad afectan a todos los usuarios. Verifica con el
                   área legal qué normativa resulta aplicable antes de modificar configuraciones críticas.

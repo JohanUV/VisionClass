@@ -57,7 +57,7 @@ export default function InstructorPage() {
             <div className="flex flex-col gap-2">
               <h1 className="text-2xl font-semibold text-foreground">Bienvenido, docente</h1>
               <p className="text-sm text-muted-foreground">
-                Gestiona tus cursos, revisa la atención de tus estudiantes y ajusta el contenido en segundos.
+                Gestiona tus cursos, revisa la evidencia observable agregada de tus grupos y ajusta el contenido.
               </p>
             </div>
             <InicioProfesor onTabChange={setActiveTab} />

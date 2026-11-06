@@ -120,8 +120,8 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                   </feMerge>
                 </filter>
                 <linearGradient id="hero-gaze" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0" stopColor="#FDE68A" stopOpacity="0.95" />
-                  <stop offset="1" stopColor="#FDE68A" stopOpacity="0" />
+                  <stop offset="0" stopColor="#67E8F9" stopOpacity="0.9" />
+                  <stop offset="1" stopColor="#67E8F9" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {/* Recuadro del rostro */}
@@ -143,15 +143,17 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                 </text>
               </g>
               {/* Ojos y mirada */}
-              <g fill="none" stroke="#FDE68A" strokeWidth="2.5">
-                <circle cx="1169" cy="410" r="16" strokeOpacity="0.85" />
-                <circle cx="1289" cy="412" r="16" strokeOpacity="0.85" />
+              <g fill="none" stroke="#E0F2FE" strokeWidth="1.8" strokeOpacity="0.7">
+                <circle cx="1169" cy="410" r="15" />
+                <circle cx="1289" cy="412" r="15" />
               </g>
-              <g fill="#FDE68A">
-                <circle cx="1169" cy="410" r="3.5" />
-                <circle cx="1289" cy="412" r="3.5" />
+              <g fill="#E0F2FE" fillOpacity="0.9">
+                <circle cx="1169" cy="410" r="3" />
+                <circle cx="1289" cy="412" r="3" />
               </g>
-              <path d="M1229 430 Q1330 600 1480 760" fill="none" stroke="url(#hero-gaze)" strokeWidth="3" strokeLinecap="round" />
+              {/* Mirada: sale del borde inferior del recuadro hacia la pantalla */}
+              <circle cx="1205" cy="585" r="5" fill="#67E8F9" />
+              <path d="M1205 585 Q1250 690 1470 770" fill="none" stroke="url(#hero-gaze)" strokeWidth="3" strokeLinecap="round" />
             </svg>
             {/* Indicadores ilustrativos */}
             <div className="hidden lg:block absolute right-8 top-[42%] w-80 rounded-2xl bg-slate-950/50 p-4 shadow-2xl shadow-black/40 ring-1 ring-white/15 backdrop-blur-xl">

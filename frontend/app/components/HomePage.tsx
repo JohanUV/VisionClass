@@ -1,13 +1,15 @@
+import Image from "next/image";
 import {
   ArrowRight,
   BookOpen,
-  CheckCircle2,
   Cpu,
-  Eye,
+  FlaskConical,
+  GraduationCap,
   LayoutDashboard,
   Lock,
   ScanFace,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { Navbar } from "@/app/components/Navbar";
 import { ArchitectureSection } from "@/app/components/ArchitectureSection";
@@ -25,6 +27,24 @@ const HERO_FACTS = [
   { icon: Cpu, label: "Procesamiento", value: "Local" },
   { icon: Lock, label: "Privacidad", value: "Por diseño" },
   { icon: ShieldCheck, label: "Inferencias", value: "Revisión humana" },
+];
+
+const HERO_USES = [
+  {
+    icon: GraduationCap,
+    title: "Docentes",
+    desc: "Identificar en qué tramos de una lección baja la estabilidad del grupo, con datos agregados.",
+  },
+  {
+    icon: Users,
+    title: "Estudiantes",
+    desc: "Recibir retroalimentación sobre su propia sesión, con control del consentimiento.",
+  },
+  {
+    icon: FlaskConical,
+    title: "Investigadores",
+    desc: "Validar el modelo dinámico con cobertura, incertidumbre y métricas por grupo.",
+  },
 ];
 
 const BENEFITS = [
@@ -56,32 +76,66 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
 
       <main id="contenido-principal">
         {/* Hero */}
-        <section id="inicio" aria-labelledby="hero-titulo" className="relative overflow-hidden pt-28 pb-20 md:pt-36 md:pb-28">
-          <div className="absolute inset-0 bg-gradient-to-br from-indigo-700 via-indigo-600 to-slate-900" aria-hidden="true" />
+        <section
+          id="inicio"
+          aria-labelledby="hero-titulo"
+          className="relative overflow-hidden pt-28 pb-20 md:pt-36 md:pb-32 lg:min-h-[720px]"
+        >
+          <div className="absolute inset-0 bg-[#0B1433]" aria-hidden="true" />
+          <div className="absolute inset-y-0 right-0 w-full lg:w-[62%]" aria-hidden="true">
+            <Image
+              src="/brand/hero-atencion.svg"
+              alt=""
+              fill
+              priority
+              unoptimized
+              sizes="(min-width: 1024px) 62vw, 100vw"
+              className="object-cover object-center"
+            />
+          </div>
+          {/* Velo para garantizar contraste del texto sobre la ilustración */}
           <div
-            className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:24px_24px]"
+            className="absolute inset-0 bg-gradient-to-r from-[#0B1433] via-[#0B1433]/90 to-[#0B1433]/30 lg:from-[#0B1433] lg:from-35% lg:via-[#0B1433]/70 lg:via-50% lg:to-transparent lg:to-75%"
             aria-hidden="true"
           />
-          <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-cyan-400/30 blur-3xl" aria-hidden="true" />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-50" aria-hidden="true" />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0 grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
-            <div className="space-y-7 text-white">
-              <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm text-white">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0">
+            <div className="max-w-2xl space-y-7 text-white">
+              <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm text-white backdrop-blur-sm">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
-                Piloto de investigación en educación superior
+                Piloto de investigación · Educación superior
               </p>
               <h1 id="hero-titulo" className="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.1] tracking-tight">
-                Cursos en línea con registro de{" "}
+                Comprende cómo evoluciona la{" "}
                 <span className="bg-gradient-to-r from-cyan-200 to-white bg-clip-text text-transparent">
-                  evidencia observable
-                </span>
+                  atención observable
+                </span>{" "}
+                en tus clases virtuales
               </h1>
-              <p className="text-base sm:text-lg text-indigo-50 max-w-xl leading-relaxed">
-                AtenDynex registra evidencia observable —no la atención interna— durante cursos virtuales universitarios.
-                Las señales se procesan en el navegador, cada indicador muestra su cobertura e incertidumbre y las
-                inferencias se revisan por personas.
+              <p className="text-base sm:text-lg text-slate-100 leading-relaxed">
+                AtenDynex analiza en el propio navegador señales visuales autorizadas —orientación de la cabeza, mirada y
+                parpadeo— y las combina con la interacción en lecturas y videos para estimar, ventana a ventana, qué tan
+                estable es la evidencia de atención durante cada lección. Ninguna imagen sale del dispositivo y cada
+                resultado muestra su cobertura e incertidumbre.
               </p>
+
+              <div>
+                <h2 className="text-sm font-semibold uppercase tracking-wide text-cyan-200">¿Para qué sirve?</h2>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-3">
+                  {HERO_USES.map((use) => (
+                    <li
+                      key={use.title}
+                      className="rounded-2xl bg-white/10 border border-white/15 px-4 py-3 backdrop-blur-sm"
+                    >
+                      <use.icon className="h-5 w-5 text-cyan-200" aria-hidden="true" />
+                      <p className="mt-2 font-semibold text-white">{use.title}</p>
+                      <p className="mt-1 text-sm text-slate-200 leading-snug">{use.desc}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
               <div className="flex flex-col sm:flex-row sm:items-center gap-3">
                 <button
                   type="button"
@@ -99,75 +153,17 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                   Ver cómo funciona
                 </button>
               </div>
-              <dl className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-sm">
+
+              <dl className="flex flex-wrap gap-x-6 gap-y-2 pt-1 text-sm">
                 {HERO_FACTS.map((item) => (
-                  <div
-                    key={item.label}
-                    className="flex items-center gap-3 rounded-2xl bg-white/10 border border-white/15 px-4 py-3 backdrop-blur-sm sm:block"
-                  >
-                    <item.icon className="h-5 w-5 text-cyan-200 sm:mb-2" aria-hidden="true" />
-                    <div>
-                      <dt className="text-indigo-100">{item.label}</dt>
-                      <dd className="text-lg font-semibold text-white">{item.value}</dd>
-                    </div>
+                  <div key={item.label} className="flex items-center gap-2">
+                    <item.icon className="h-4 w-4 text-cyan-200" aria-hidden="true" />
+                    <dt className="text-slate-300">{item.label}:</dt>
+                    <dd className="font-semibold text-white">{item.value}</dd>
                   </div>
                 ))}
               </dl>
             </div>
-
-            {/* Vista previa ilustrativa de una sesión */}
-            <figure className="relative" aria-label="Ilustración de una sesión de estudio con procesamiento local">
-              <div className="rounded-3xl bg-white shadow-2xl p-5 sm:p-6 space-y-4 border border-slate-100">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-xs font-medium text-slate-500">Sesión de estudio</p>
-                    <p className="text-lg font-semibold text-slate-900">Con consentimiento</p>
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-800 ring-1 ring-emerald-200">
-                    <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    Activo
-                  </span>
-                </div>
-
-                <div className="rounded-2xl bg-slate-900 text-white px-4 py-5 flex items-center justify-between gap-4">
-                  <div>
-                    <p className="text-sm text-slate-300">Procesamiento local</p>
-                    <p className="text-lg font-semibold leading-snug">Características faciales y oculares</p>
-                  </div>
-                  <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-white/10">
-                    <Eye className="h-6 w-6 text-cyan-200" aria-hidden="true" />
-                  </div>
-                </div>
-
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="flex items-center justify-between text-xs text-slate-600">
-                    <span className="font-medium">Ventanas observables</span>
-                    <span>Ejemplo ilustrativo</span>
-                  </div>
-                  <div className="mt-3 flex h-12 items-end gap-1" aria-hidden="true">
-                    {[60, 72, 68, 80, 30, 0, 74, 82, 78, 85, 70, 76].map((h, i) => (
-                      <span
-                        key={i}
-                        className={`flex-1 rounded-sm ${h === 0 ? "h-1 bg-slate-300" : "bg-indigo-500/80"}`}
-                        style={h === 0 ? undefined : { height: `${h}%` }}
-                      />
-                    ))}
-                  </div>
-                  <p className="mt-2 text-[11px] text-slate-500">Las barras grises representan ventanas sin señal suficiente.</p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 text-sm">
-                  <div className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-                    <p className="text-slate-500">Cobertura</p>
-                    <p className="text-base font-semibold text-slate-900">Señal observable</p>
-                  </div>
-                  <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
-                    <p className="text-amber-800">Inferencias</p>
-                    <p className="text-base font-semibold text-slate-900">En evaluación</p>
-                  </div>
-                </div>
-              </div>
-            </figure>
           </div>
         </section>
 

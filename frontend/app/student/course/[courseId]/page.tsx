@@ -13,12 +13,10 @@ import {
   FileText,
   ChevronDown,
   ChevronUp,
-  Maximize,
   Play,
   Settings as SettingsIcon,
   Shield,
   Video,
-  Volume2,
 } from "lucide-react";
 import { apiFetch, BACKEND_URL } from "../../../lib/api";
 import { useAuth } from "../../../context/AuthContext";
@@ -130,7 +128,6 @@ type LessonSummary = {
   id: number;
   title: string;
   materialType: "pdf" | "video" | "test";
-  duration: string;
   completed: boolean;
 };
 
@@ -284,7 +281,7 @@ export default function CoursePage() {
   const [quizError, setQuizError] = useState<string | null>(null);
   const [quizNotice, setQuizNotice] = useState<string | null>(null);
   const [courseCompletedOpen, setCourseCompletedOpen] = useState(false);
-  const [, setAttentionStatus] = useState<"ok" | "no_face" | "pending" | "error">("pending");
+  const [attentionStatus, setAttentionStatus] = useState<"ok" | "no_face" | "pending" | "error">("pending");
   const [, setCaptureTransportStatus] = useState<
     "idle" | "queued" | "sending" | "degraded" | "stopped"
   >("stopped");
@@ -494,7 +491,6 @@ export default function CoursePage() {
         id: lesson.id,
         title: lesson.title,
         materialType: material?.materialType ?? "pdf",
-        duration: "15 min",
         completed: idx < currentLessonIndex,
       };
     });
@@ -525,7 +521,7 @@ export default function CoursePage() {
     }));
     const unassigned = byModule[0] || [];
     if (unassigned.length) {
-      moduleList.push({ id: 0, title: "Lecciónes", lessons: unassigned });
+      moduleList.push({ id: 0, title: "Lecciones", lessons: unassigned });
     }
     return moduleList;
   }, [modules, lessonsSummary, lessons]);
@@ -1517,8 +1513,35 @@ export default function CoursePage() {
 
   const courseAccessReady = !RESEARCH_SESSION_CALIBRATION_REQUIRED || courseReady;
 
+  useEffect(() => {
+    document.title = `${selectedLesson?.title ? `${selectedLesson.title} · ` : ""}${courseTitle} · AtenDynex`;
+  }, [courseTitle, selectedLesson?.title]);
+  // Estado de captura en texto (no solo color) para la insignia y el anuncio aria-live.
+  const cameraStatusText = !permissionSettings.enableCamera
+    ? "Cámara inactiva: el curso continúa sin captura"
+    : attentionStatus === "ok"
+      ? "Cámara activa: señal observable"
+      : attentionStatus === "no_face"
+        ? "Cámara activa: no observable (señal insuficiente)"
+        : attentionStatus === "error"
+          ? "Captura detenida: revisa la configuración de cámara"
+          : "Cámara activa: preparando señal";
+  const cameraBadgeLabel = !permissionSettings.enableCamera
+    ? "Inactiva"
+    : attentionStatus === "ok"
+      ? "Activa"
+      : attentionStatus === "no_face"
+        ? "No observable"
+        : attentionStatus === "error"
+          ? "Detenida"
+          : "Preparando";
+
   return (
-    <main className="min-h-screen bg-muted">
+    <main id="contenido-principal" className="min-h-screen bg-muted">
+      <p className="sr-only" role="status" aria-live="polite">
+        {cameraStatusText}
+        {cameraError ? `. ${cameraError}` : ""}
+      </p>
       {courseAccessReady ? (
         <>
       <TooltipProvider>
@@ -1526,10 +1549,14 @@ export default function CoursePage() {
           <Tooltip>
             <TooltipTrigger asChild>
               <button
+                type="button"
                 onClick={() => setShowCameraSettings((prev) => !prev)}
+                aria-label={`${cameraStatusText}. Abrir configuración de cámara y privacidad`}
+                aria-expanded={showCameraSettings}
+                aria-controls="camera-settings-panel"
                 className="flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2 shadow-lg transition-shadow hover:shadow-xl"
               >
-                <div className="relative">
+                <div className="relative" aria-hidden="true">
                   <Camera
                     className={`h-4 w-4 ${permissionSettings.enableCamera ? "text-success" : "text-muted-foreground"}`}
                   />
@@ -1539,19 +1566,15 @@ export default function CoursePage() {
                     }`}
                   />
                 </div>
-                <span
-                  className={`text-sm ${permissionSettings.enableCamera ? "text-success" : "text-muted-foreground"}`}
-                >
-                  {permissionSettings.enableCamera ? "Activa" : "Inactiva"}
+                <span className="text-sm text-foreground">
+                  Cámara: {cameraBadgeLabel}
                 </span>
-                <SettingsIcon className="h-3 w-3 text-muted-foreground" />
+                <SettingsIcon className="h-3 w-3 text-muted-foreground" aria-hidden="true" />
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="max-w-xs">
               <p className="text-sm">
-                {permissionSettings.enableCamera
-                  ? "Cámara activa. Haz clic para revisar su configuración."
-                  : "Cámara inactiva. Haz clic para revisar las decisiones de privacidad."}
+                {cameraStatusText}. Haz clic para revisar la configuración y las decisiones de privacidad.
               </p>
             </TooltipContent>
           </Tooltip>
@@ -1559,21 +1582,44 @@ export default function CoursePage() {
       </TooltipProvider>
 
       {showCameraSettings && (
-        <div className="fixed right-4 top-20 z-50 w-96 rounded-xl border border-border bg-card p-6 shadow-2xl">
+        <div
+          id="camera-settings-panel"
+          role="dialog"
+          aria-labelledby="camera-settings-title"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setShowCameraSettings(false);
+          }}
+          className="fixed right-4 top-20 z-50 max-h-[80vh] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-2xl"
+        >
           <div className="flex items-center justify-between mb-4">
-            <h3 className="flex items-center gap-2">
-              <Camera className="h-5 w-5 text-primary" />
+            <h2 id="camera-settings-title" className="flex items-center gap-2 text-base font-semibold">
+              <Camera className="h-5 w-5 text-primary" aria-hidden="true" />
               Configuración de cámara
-            </h3>
+            </h2>
             <button
+              type="button"
+              autoFocus
               onClick={() => setShowCameraSettings(false)}
-              className="text-muted-foreground hover:text-foreground"
-              aria-label="Cerrar configuración"
+              className="rounded px-2 text-lg text-muted-foreground hover:text-foreground"
+              aria-label="Cerrar configuración de cámara"
             >
-              ×
+              <span aria-hidden="true">×</span>
             </button>
           </div>
           <div className="space-y-4">
+            <p className="rounded-lg bg-muted p-3 text-sm text-foreground">
+              <span className="font-semibold">Estado: </span>
+              {cameraStatusText}.
+              {permissionSettings.enableCamera && attentionStatus === "no_face" && (
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  Se registra como &quot;no observable&quot;, no como falta de atención. Mejora la iluminación o el encuadre si
+                  quieres que la señal vuelva a ser observable.
+                </span>
+              )}
+              <span className="mt-1 block text-xs text-muted-foreground">
+                Si cambias de pestaña, la captura se pausa y se reanuda al volver.
+              </span>
+            </p>
             {cameraError && (
               <p role="alert" className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-foreground">
                 {cameraError}
@@ -1611,9 +1657,9 @@ export default function CoursePage() {
               <div key={item.label} className="flex items-center justify-between rounded-lg bg-muted p-3">
                 <div className="flex-1">
                   <div className="text-sm mb-1">{item.label}</div>
-                  <p className="text-xs text-muted-foreground">Estado actual</p>
+                  <p className="text-xs text-muted-foreground">Estado actual: {item.value ? "activado" : "desactivado"}</p>
                 </div>
-                <div className={`h-3 w-3 rounded-full ${item.value ? "bg-success" : "bg-muted-foreground"}`} />
+                <div aria-hidden="true" className={`h-3 w-3 rounded-full ${item.value ? "bg-success" : "bg-muted-foreground"}`} />
               </div>
             ))}
           </div>
@@ -1623,7 +1669,7 @@ export default function CoursePage() {
               setPermissionOpen(true);
               setShowCameraSettings(false);
             }}>
-              Cambiar configuración
+              Cambiar o revocar consentimiento
             </Button>
           </div>
           {token && (
@@ -1647,15 +1693,22 @@ export default function CoursePage() {
                   router.push("/student");
                 }}
               >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Volver
+                <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" />
+                Volver al panel
               </Button>
-              <div>
+              <div className="min-w-0">
+                <nav aria-label="Ruta de navegación" className="text-xs text-muted-foreground">
+                  <ol className="flex flex-wrap items-center gap-1">
+                    <li>Panel del estudiante</li>
+                    <li aria-hidden="true">/</li>
+                    <li aria-current="page" className="truncate">{courseTitle}</li>
+                  </ol>
+                </nav>
                 <h1 className="text-xl">{courseTitle}</h1>
                 <p className="text-sm text-muted-foreground">{selectedLesson?.title || "Selecciona una lección"}</p>
               </div>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="hidden items-center gap-4 pr-48 sm:flex">
               <div className="text-sm text-muted-foreground">
                 Lección {currentLessonIndex + 1} de {sortedLessons.length || 1}
               </div>
@@ -1667,8 +1720,15 @@ export default function CoursePage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
-            {loading && <p className="text-sm text-muted-foreground">Cargando contenidos…</p>}
-            {error && <p className="text-sm text-destructive">{error}</p>}
+            {loading && <p role="status" className="text-sm text-muted-foreground">Cargando contenidos…</p>}
+            {error && (
+              <div role="alert" className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">
+                <p>{error}</p>
+                <button type="button" className="mt-2 underline" onClick={() => window.location.reload()}>
+                  Reintentar
+                </button>
+              </div>
+            )}
 
             {interventionSuggestion && (
               <section
@@ -1705,12 +1765,12 @@ export default function CoursePage() {
               <div className="overflow-hidden rounded-xl bg-card shadow-sm">
                 <div className="flex items-center justify-between border-b bg-muted p-4">
                   <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-primary" />
-                    <span>Documento PDF</span>
+                    <FileText className="h-5 w-5 text-primary" aria-hidden="true" />
+                    <h2 className="text-base font-normal">Lectura: {currentMaterial.title || "Documento PDF"}</h2>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-3">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <Clock className="w-4 h-4" />
+                      <Clock className="w-4 h-4" aria-hidden="true" />
                       Tiempo de lectura: {Math.floor(readingTime / 60)}:{String(readingTime % 60).padStart(2, "0")}
                     </div>
                     <Button
@@ -1718,8 +1778,8 @@ export default function CoursePage() {
                       size="sm"
                       onClick={() => downloadPdf(currentMaterial.id, currentMaterial.title)}
                     >
-                      <Download className="w-4 h-4 mr-2" />
-                      Descargar
+                      <Download className="w-4 h-4 mr-2" aria-hidden="true" />
+                      Descargar PDF
                     </Button>
                   </div>
                 </div>
@@ -1728,7 +1788,7 @@ export default function CoursePage() {
                   {pdfData ? (
                     <PdfCanvasViewer data={pdfData} title={currentMaterial.title || "Documento PDF"} />
                   ) : (
-                    <div className="p-6 text-sm text-muted-foreground">Cargando PDF…</div>
+                    <div role="status" className="p-6 text-sm text-muted-foreground">Cargando PDF…</div>
                   )}
                 </div>
 
@@ -1736,11 +1796,11 @@ export default function CoursePage() {
                   <div className="flex items-center justify-between text-sm">
                     <div className="flex items-center gap-4">
                       <div className="flex items-center gap-2">
-                        <BookOpen className="h-4 w-4 text-primary" />
+                        <BookOpen className="h-4 w-4 text-primary" aria-hidden="true" />
                         <span>Lectura en curso</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Clock className="h-4 w-4 text-primary" />
+                        <Clock className="h-4 w-4 text-primary" aria-hidden="true" />
                         <span>Tiempo: {Math.floor(readingTime / 60)}:{String(readingTime % 60).padStart(2, "0")}</span>
                       </div>
                     </div>
@@ -1761,22 +1821,20 @@ export default function CoursePage() {
                       title={currentMaterial.title}
                     />
                   ) : (
-                    <div className="absolute inset-0 flex items-center justify-center text-[var(--aten-text-dark)]">
-                      <Play className="w-20 h-20 opacity-50" />
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-[var(--aten-text-dark)]">
+                      <Play className="w-20 h-20 opacity-50" aria-hidden="true" />
+                      <p className="text-sm">Esta lección aún no tiene un video asignado.</p>
                     </div>
                   )}
 
                 </div>
 
                 <div className="flex items-center justify-between bg-aten-bg-dark px-4 py-3 text-sm text-[var(--aten-text-dark)]">
-                  <div className="flex items-center gap-2">
-                    <Play className="w-4 h-4" />
-                    Video en reproducción (YouTube)
-                  </div>
-                  <div className="flex items-center gap-2 text-[var(--aten-text-muted-dark)]">
-                    <Volume2 className="w-4 h-4" />
-                    <Maximize className="w-4 h-4" />
-                  </div>
+                  <h2 className="flex items-center gap-2 text-sm font-normal">
+                    <Play className="w-4 h-4" aria-hidden="true" />
+                    Video: {currentMaterial.title} (YouTube)
+                  </h2>
+                  <span className="text-xs text-[var(--aten-text-muted-dark)]">Usa los controles del reproductor</span>
                 </div>
 
               </div>
@@ -1786,23 +1844,32 @@ export default function CoursePage() {
               <div className="rounded-xl bg-card p-8 shadow-sm">
                 <div className="mb-6 flex items-center gap-3">
                   <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-                    <ClipboardCheck className="h-6 w-6 text-primary" />
+                    <ClipboardCheck className="h-6 w-6 text-primary" aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 className="text-2xl">Evaluación del módulo</h2>
-                    <p className="text-muted-foreground">El docente publicará las preguntas aquí.</p>
+                    <h2 className="text-2xl">{isFinalExamLesson(currentMaterial.title) ? "Evaluación final" : "Evaluación del módulo"}</h2>
+                    <p className="text-muted-foreground">
+                      {currentMaterial.metadata?.questions?.length
+                        ? `Responde las ${currentMaterial.metadata.questions.length} preguntas y pulsa "Enviar evaluación".`
+                        : "El docente publicará las preguntas aquí."}
+                    </p>
                   </div>
                 </div>
                 {currentMaterial.metadata?.questions?.length ? (
                   <div className="space-y-6">
                     {currentMaterial.metadata.questions.map((q, index: number) => (
-                      <div key={q.id || index} className="border-b border-border pb-5">
-                        <div className="text-sm text-muted-foreground">Pregunta {index + 1}</div>
-                        <p className="mt-1 text-base text-foreground">{q.question}</p>
+                      <fieldset key={q.id || index} className="border-b border-border pb-5">
+                        <legend className="contents">
+                          <span className="block text-sm text-muted-foreground">Pregunta {index + 1}</span>
+                          <span className="mt-1 block text-base text-foreground">{q.question}</span>
+                        </legend>
                         <div className="mt-3 space-y-2">
                           {(q.options || []).map((opt: string, optIndex: number) => (
                             <button
                               key={optIndex}
+                              type="button"
+                              aria-pressed={quizAnswers[index] === optIndex}
+                              disabled={quizSubmitted}
                               onClick={() => setQuizAnswers((prev) => ({ ...prev, [index]: optIndex }))}
                               className={`w-full text-left px-4 py-2 rounded-lg border transition ${
                                 quizAnswers[index] === optIndex
@@ -1810,11 +1877,12 @@ export default function CoursePage() {
                                   : "border-border bg-muted hover:border-primary/40"
                               }`}
                             >
+                              {quizAnswers[index] === optIndex && <span className="sr-only">Seleccionada: </span>}
                               {opt}
                             </button>
                           ))}
                         </div>
-                      </div>
+                      </fieldset>
                     ))}
                     <div className="flex flex-wrap items-center gap-3">
                       <Button
@@ -1838,8 +1906,13 @@ export default function CoursePage() {
                           </div>
                         </div>
                       )}
-                      {quizNotice && <span className="text-sm text-muted-foreground">{quizNotice}</span>}
-                      {quizError && <span className="text-sm text-destructive">{quizError}</span>}
+                      <span role="status" aria-live="polite" className="text-sm text-muted-foreground">
+                        {quizNotice}
+                        {!quizSubmitted && Object.keys(quizAnswers).length !== currentMaterial.metadata.questions.length
+                          ? `Respondidas ${Object.keys(quizAnswers).length} de ${currentMaterial.metadata.questions.length}.`
+                          : ""}
+                      </span>
+                      {quizError && <span role="alert" className="text-sm text-destructive">{quizError}</span>}
                     </div>
                   </div>
                 ) : (
@@ -1854,7 +1927,7 @@ export default function CoursePage() {
           <aside className="lg:col-span-1">
             <div className="sticky top-24 overflow-hidden rounded-xl bg-card shadow-sm">
               <div className="p-6 border-b">
-                <h3 className="mb-2">Contenido del curso</h3>
+                <h2 className="mb-2 text-base font-semibold">Contenido del curso</h2>
                 <p className="text-sm text-muted-foreground">
                   {completedLessons} de {sortedLessons.length} completadas
                 </p>
@@ -1864,6 +1937,8 @@ export default function CoursePage() {
                 {groupedLessons.map((group) => (
                   <div key={group.id}>
                     <button
+                      type="button"
+                      aria-expanded={Boolean(openModules[group.id])}
                       className="flex w-full items-center justify-between bg-muted px-4 py-3 text-xs uppercase tracking-wide text-muted-foreground"
                       onClick={() =>
                         setOpenModules((prev) => ({
@@ -1874,15 +1949,17 @@ export default function CoursePage() {
                     >
                       <span>{group.title}</span>
                       {openModules[group.id] ? (
-                        <ChevronUp className="w-4 h-4" />
+                        <ChevronUp className="w-4 h-4" aria-hidden="true" />
                       ) : (
-                        <ChevronDown className="w-4 h-4" />
+                        <ChevronDown className="w-4 h-4" aria-hidden="true" />
                       )}
                     </button>
                     {openModules[group.id] &&
                       group.lessons.map((lesson) => (
                         <button
                           key={lesson.id}
+                          type="button"
+                          aria-current={lesson.id === selectedLessonId ? "step" : undefined}
                           onClick={() => setSelectedLessonId(lesson.id)}
                           className={`w-full p-4 text-left transition-colors hover:bg-muted ${
                             lesson.id === selectedLessonId ? "bg-primary/10" : ""
@@ -1890,6 +1967,7 @@ export default function CoursePage() {
                         >
                           <div className="flex items-start gap-3">
                             <div
+                              aria-hidden="true"
                               className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
                                 lesson.completed
                                   ? "bg-success/10"
@@ -1917,8 +1995,9 @@ export default function CoursePage() {
                             <div className="flex-1 min-w-0">
                               <div className="text-sm mb-1 truncate">{lesson.title}</div>
                               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                <Clock className="w-3 h-3" />
-                                {lesson.duration}
+                                {lesson.materialType === "pdf" ? "Lectura" : lesson.materialType === "video" ? "Video" : "Evaluación"}
+                                {lesson.completed && " · completada"}
+                                {lesson.id === selectedLessonId && " · en curso"}
                               </div>
                             </div>
                           </div>
@@ -1930,7 +2009,7 @@ export default function CoursePage() {
 
               <div className="border-t bg-muted p-6">
                 <Button className="w-full" onClick={goToNextLesson} disabled={!hasNextLesson}>
-                  {hasNextLesson ? "Siguiente lección" : "Completado"}
+                  {hasNextLesson ? "Siguiente lección" : "No hay más lecciones"}
                 </Button>
               </div>
             </div>

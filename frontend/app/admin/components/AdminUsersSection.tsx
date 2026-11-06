@@ -33,12 +33,12 @@ export function AdminUsersSection({
     <section className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl mb-2">Gestión de Usuarios</h1>
+          <h1 className="text-3xl mb-2">Gestión de usuarios</h1>
           <p className="text-muted-foreground">Administra usuarios y roles</p>
         </div>
         <Button onClick={onCreateRequest}>
           <Plus className="w-4 h-4 mr-2" />
-          Nuevo Usuario
+          Nuevo usuario
         </Button>
       </div>
 
@@ -92,7 +92,7 @@ export function AdminUsersSection({
                     {user.role === "admin"
                       ? "Admin"
                       : user.role === "profesor"
-                        ? "Profesor"
+                        ? "Docente"
                         : user.role === "investigador"
                           ? "Investigador"
                           : user.role === "observador"

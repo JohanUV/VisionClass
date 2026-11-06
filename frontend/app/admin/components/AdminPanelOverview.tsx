@@ -24,7 +24,7 @@ export function AdminPanelOverview({
   return (
     <section className="space-y-8">
       <div>
-        <h1 className="text-3xl mb-2">Panel de Administración</h1>
+        <h1 className="text-3xl mb-2">Panel de administración</h1>
         <p className="text-muted-foreground">Gestiona usuarios, cursos y la plataforma</p>
       </div>
 
@@ -37,7 +37,7 @@ export function AdminPanelOverview({
             <TrendingUp className="w-5 h-5 text-success" />
           </div>
           <div className="text-2xl mb-1">{totalUsers}</div>
-          <div className="text-sm text-muted-foreground">Usuarios Totales</div>
+          <div className="text-sm text-muted-foreground">Usuarios totales</div>
         </div>
 
         <div className="bg-card rounded-xl p-6 shadow-sm">
@@ -59,7 +59,7 @@ export function AdminPanelOverview({
             <TrendingUp className="w-5 h-5 text-success" />
           </div>
           <div className="text-2xl mb-1">{totalCourses}</div>
-          <div className="text-sm text-muted-foreground">Cursos Totales</div>
+          <div className="text-sm text-muted-foreground">Cursos totales</div>
         </div>
 
         <div className="bg-card rounded-xl p-6 shadow-sm">
@@ -76,7 +76,7 @@ export function AdminPanelOverview({
 
       <div className="grid md:grid-cols-2 gap-6">
         <div className="bg-card rounded-xl p-6 shadow-sm">
-          <h3 className="text-xl mb-4">Resumen de Usuarios</h3>
+          <h3 className="text-xl mb-4">Resumen de usuarios</h3>
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 bg-primary/10 rounded-lg">
               <div className="flex items-center gap-3">
@@ -96,19 +96,19 @@ export function AdminPanelOverview({
         </div>
 
         <div className="bg-card rounded-xl p-6 shadow-sm">
-          <h3 className="text-xl mb-4">Resumen de Cursos</h3>
+          <h3 className="text-xl mb-4">Resumen de cursos</h3>
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 bg-success/10 rounded-lg">
               <div className="flex items-center gap-3">
                 <BookOpen className="w-5 h-5 text-success" />
-                <span>Cursos Activos</span>
+                <span>Cursos activos</span>
               </div>
               <span className="text-xl">{activeCourses}</span>
             </div>
             <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
               <div className="flex items-center gap-3">
                 <BookOpen className="w-5 h-5 text-muted-foreground" />
-                <span>Cursos Inactivos</span>
+                <span>Cursos inactivos</span>
               </div>
               <span className="text-xl">{inactiveCourses}</span>
             </div>

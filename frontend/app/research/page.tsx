@@ -114,7 +114,7 @@ export default function ResearchPage() {
       <div className="grid gap-3 sm:grid-cols-3"><p>Muestra: {cell.participant_band} participantes</p><p>Ventanas observables: {cell.sample?.observable_windows}</p><p>Cobertura: {Math.round((cell.quality?.coverage || 0) * 100)}%</p></div>
       <p>Incertidumbre técnica media: {cell.quality?.mean_uncertainty}. Distribución agregada orientada a tarea: {Math.round((cell.observable_distribution?.task_oriented_evidence_ratio || 0) * 100)}%. Intervalo descriptivo: {cell.observable_distribution?.task_oriented_interval_95.lower}–{cell.observable_distribution?.task_oriented_interval_95.upper}.</p>
       {cell.edge_validation && <section className="rounded border border-secondary/30 bg-secondary/10 p-3" aria-label="Validación Edge">
-        <h3 className="font-medium">Validación Edge</h3>
+        <h3 className="font-medium">Validación edge</h3>
         <p className="text-sm text-foreground">Ejecución local: {Math.round(cell.edge_validation.local_execution_ratio * 100)}% · Registros con integridad del artefacto verificada: {Math.round(cell.edge_validation.registry_integrity_ratio * 100)}%{cell.edge_validation.mean_task_oriented_probability === null ? "" : ` · Probabilidad media orientada a tarea: ${Math.round(cell.edge_validation.mean_task_oriented_probability * 100)}%`}.</p>
         <p className="mt-1 text-xs text-muted-foreground">Solo resume resultados derivados por ventana; no contiene imágenes, video ni rasgos faciales individuales.</p>
       </section>}

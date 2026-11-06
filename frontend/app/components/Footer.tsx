@@ -1,12 +1,15 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
 
   const links = [
-    { label: "Inicio", href: "#inicio" },
-    { label: "Nosotros", href: "#nosotros" },
-    { label: "Contacto", href: "#contacto" },
+    { label: "Inicio", href: "/#inicio" },
+    { label: "Para quién es", href: "/#para-quien" },
+    { label: "Cómo funciona", href: "/#como-funciona" },
+    { label: "Proyecto", href: "/#nosotros" },
+    { label: "Contacto", href: "/#contacto" },
     { label: "Iniciar sesión", href: "/login" },
   ];
 
@@ -40,25 +43,25 @@ export function Footer() {
 
           <div className="grid grid-cols-2 gap-8 md:col-span-2">
             <div>
-              <h3 className="mb-4 text-sm font-semibold text-slate-100 uppercase tracking-wide">Enlaces</h3>
+              <h2 className="mb-4 text-sm font-semibold text-slate-100 uppercase tracking-wide">Enlaces</h2>
               <ul className="space-y-2 text-sm">
                 {links.map((link) => (
                   <li key={link.label}>
-                    <a className="text-slate-300 hover:text-white transition" href={link.href}>
+                    <Link className="text-slate-300 hover:text-white transition" href={link.href}>
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
             </div>
             <div>
-              <h3 className="mb-4 text-sm font-semibold text-slate-100 uppercase tracking-wide">Legal</h3>
+              <h2 className="mb-4 text-sm font-semibold text-slate-100 uppercase tracking-wide">Legal</h2>
               <ul className="space-y-2 text-sm">
                 {legal.map((link) => (
                   <li key={link.label}>
-                    <a className="text-slate-300 hover:text-white transition" href={link.href}>
+                    <Link className="text-slate-300 hover:text-white transition" href={link.href}>
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -68,6 +71,9 @@ export function Footer() {
 
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row items-center justify-between gap-3 text-sm text-slate-400">
           <p>© {currentYear} AtenDynex. Todos los derechos reservados.</p>
+          <p className="text-center md:text-right">
+            Evidencia observable, no medición directa de la atención. Inferencias en evaluación y sujetas a revisión humana.
+          </p>
         </div>
       </div>
     </footer>

@@ -141,11 +141,6 @@ export function LoginContent() {
           <LoginForm onSuccess={handleLogin} />
 
           <div className="mt-6 space-y-3">
-            {oauthError && (
-              <div role="status" className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-900">
-                {oauthError}
-              </div>
-            )}
             <div className="flex items-center gap-3">
               <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
               <span className="text-xs uppercase tracking-[0.25em] text-slate-500">o</span>
@@ -172,6 +167,11 @@ export function LoginContent() {
                 <span>{oauthLoading ? "Conectando con Google..." : "Continuar con Google"}</span>
               </div>
             </Button>
+            {oauthError && (
+              <div role="status" className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900">
+                {oauthError}
+              </div>
+            )}
           </div>
 
           <div className="mt-8 pt-6 border-t border-slate-200">

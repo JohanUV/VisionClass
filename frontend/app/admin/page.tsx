@@ -426,7 +426,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-background">
       <AdminNavbar currentView={currentView} onViewChange={(view) => { setNotice(null); setSearchQuery(""); setCurrentView(view); }} />
 
-      <main id="contenido-principal" className="max-w-6xl mx-auto px-4 lg:px-2 py-6 space-y-8">
+      <main id="contenido-principal" tabIndex={-1} className="max-w-6xl mx-auto px-4 lg:px-2 py-6 space-y-8 focus:outline-none">
         {loadError && (
           <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
             {loadError}

@@ -180,11 +180,13 @@ export function AdminAnalyticsSection({ data, onUpdatePolicy, onUpdateResearchSt
                   </div>
                 </div>
                 <div className="text-3xl mb-1">
-                  {facultyMetrics.length ? Math.round(
-                        facultyMetrics.reduce((sum, item) => sum + item.avgAttention, 0) /
-                          facultyMetrics.length
-                      ) : 0}
-                  %
+                  {(() => {
+                    const value = facultyMetrics.length
+                      ? Math.round(facultyMetrics.reduce((sum, item) => sum + item.avgAttention, 0) / facultyMetrics.length)
+                      : 0;
+                    // 0 % con el indicador heredado suele significar ausencia de sesiones con señal.
+                    return value > 0 ? `${value}%` : <span className="text-xl">Sin datos observables</span>;
+                  })()}
                 </div>
                 <div className="text-sm text-muted-foreground">Indicador de atención observable (promedio)</div>
               </div>

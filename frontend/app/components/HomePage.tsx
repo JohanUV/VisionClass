@@ -1,14 +1,18 @@
 import Image from "next/image";
 import {
   ArrowRight,
+  Activity,
   BookOpen,
+  Compass,
   Cpu,
+  Eye,
   FlaskConical,
   GraduationCap,
   LayoutDashboard,
   Lock,
   ScanFace,
   ShieldCheck,
+  Signal,
   Users,
 } from "lucide-react";
 import { Navbar } from "@/app/components/Navbar";
@@ -30,10 +34,10 @@ const HERO_FACTS = [
 ];
 
 const HERO_INDICATORS = [
-  { label: "Orientación de la cabeza", value: "Hacia la pantalla", tone: "text-pink-300" },
-  { label: "Mirada", value: "En el contenido", tone: "text-emerald-300" },
-  { label: "Parpadeo (EAR)", value: "Normal · 0,29", tone: "text-amber-200" },
-  { label: "Cobertura de señal", value: "96 % observable", tone: "text-sky-300" },
+  { icon: Compass, label: "Orientación de la cabeza", value: "Hacia la pantalla", level: 88, bar: "bg-pink-300" },
+  { icon: Eye, label: "Mirada", value: "En el contenido", level: 82, bar: "bg-emerald-300" },
+  { icon: Activity, label: "Parpadeo (EAR)", value: "Normal · 0,29", level: 70, bar: "bg-amber-200" },
+  { icon: Signal, label: "Cobertura de señal", value: "96 % observable", level: 96, bar: "bg-sky-300" },
 ];
 
 const HERO_USES = [
@@ -101,54 +105,89 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                 className="object-cover object-right"
               />
             </div>
-            {/* Capa ilustrativa de detección, en coordenadas de la foto (1920×1280) */}
+            {/* Capa ilustrativa de detección, en coordenadas de la foto (1920×1277) */}
             <svg
               viewBox="0 0 1920 1277"
               preserveAspectRatio="xMaxYMid slice"
               className="absolute inset-0 h-full w-full"
             >
-              <g fill="none" stroke="#67E8F9" strokeLinecap="round">
-                <rect x="1050" y="225" width="310" height="360" rx="14" strokeWidth="2" strokeOpacity="0.45" />
-                <path
-                  d="M1050 280 V225 H1105 M1305 225 H1360 V280 M1360 530 V585 H1305 M1105 585 H1050 V530"
-                  strokeWidth="8"
-                />
-              </g>
-              <g transform="translate(1050 167)">
-                <rect width="330" height="46" rx="10" fill="#67E8F9" />
-                <circle cx="26" cy="23" r="8" fill="#047857" />
-                <text x="46" y="31" fontSize="23" fontWeight="700" fill="#0B1433">
-                  Rostro detectado · 0,97
+              <defs>
+                <filter id="hero-glow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feGaussianBlur stdDeviation="6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <linearGradient id="hero-gaze" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#FDE68A" stopOpacity="0.95" />
+                  <stop offset="1" stopColor="#FDE68A" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              {/* Recuadro del rostro */}
+              <rect x="1050" y="225" width="310" height="360" rx="22" fill="#67E8F9" fillOpacity="0.04" stroke="#E0F2FE" strokeOpacity="0.25" strokeWidth="1.5" />
+              <path
+                d="M1050 265 V247 Q1050 225 1072 225 H1090 M1320 225 H1338 Q1360 225 1360 247 V265 M1360 545 V563 Q1360 585 1338 585 H1320 M1090 585 H1072 Q1050 585 1050 563 V545"
+                fill="none"
+                stroke="#67E8F9"
+                strokeWidth="5"
+                strokeLinecap="round"
+                filter="url(#hero-glow)"
+              />
+              {/* Etiqueta */}
+              <g transform="translate(1050 172)">
+                <rect width="250" height="38" rx="19" fill="#0B1433" fillOpacity="0.62" stroke="#67E8F9" strokeOpacity="0.55" />
+                <circle cx="22" cy="19" r="6" fill="#34D399" />
+                <text x="38" y="26" fontSize="19" fontWeight="600" fill="#F0F9FF" letterSpacing="0.3">
+                  Rostro · confianza 0,97
                 </text>
               </g>
-              <g fill="#FDE68A">
-                <circle cx="1169" cy="410" r="7" />
-                <circle cx="1289" cy="412" r="7" />
+              {/* Ojos y mirada */}
+              <g fill="none" stroke="#FDE68A" strokeWidth="2.5">
+                <circle cx="1169" cy="410" r="16" strokeOpacity="0.85" />
+                <circle cx="1289" cy="412" r="16" strokeOpacity="0.85" />
               </g>
-              <path
-                d="M1169 410 L1420 760 M1289 412 L1520 770"
-                stroke="#FDE68A"
-                strokeWidth="4"
-                strokeDasharray="12 10"
-              />
+              <g fill="#FDE68A">
+                <circle cx="1169" cy="410" r="3.5" />
+                <circle cx="1289" cy="412" r="3.5" />
+              </g>
+              <path d="M1229 430 Q1330 600 1480 760" fill="none" stroke="url(#hero-gaze)" strokeWidth="3" strokeLinecap="round" />
             </svg>
             {/* Indicadores ilustrativos */}
-            <ul className="hidden lg:grid absolute right-6 top-[54%] w-[26rem] grid-cols-2 gap-2.5">
-              {HERO_INDICATORS.map((ind) => (
-                <li
-                  key={ind.label}
-                  className="rounded-xl bg-slate-950/75 px-4 py-2.5 backdrop-blur-sm ring-1 ring-white/15"
-                >
-                  <p className={`text-xs font-semibold ${ind.tone}`}>{ind.label}</p>
-                  <p className="text-sm font-semibold text-white">{ind.value}</p>
-                </li>
-              ))}
-              <li className="col-span-2 flex items-center gap-2 rounded-full bg-emerald-900/90 px-4 py-2 ring-1 ring-emerald-400">
-                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                <span className="text-sm font-semibold text-emerald-50">Estado: orientado a la tarea</span>
-              </li>
-              <li className="col-span-2 text-[11px] text-slate-200">Ejemplo ilustrativo · procesamiento local</li>
-            </ul>
+            <div className="hidden lg:block absolute right-8 top-[42%] w-80 rounded-2xl bg-slate-950/50 p-4 shadow-2xl shadow-black/40 ring-1 ring-white/15 backdrop-blur-xl">
+              <div className="flex items-center justify-between">
+                <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-[0.14em] text-slate-200">
+                  <span className="relative flex h-2 w-2">
+                    <span className="absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-60 motion-safe:animate-ping" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+                  </span>
+                  Análisis local
+                </p>
+                <p className="text-[11px] text-slate-400">ventana de 10 s</p>
+              </div>
+              <ul className="mt-3 space-y-3">
+                {HERO_INDICATORS.map((ind) => (
+                  <li key={ind.label} className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/10">
+                      <ind.icon className="h-4 w-4 text-slate-100" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="truncate text-[11px] text-slate-300">{ind.label}</p>
+                        <p className="text-xs font-semibold text-white">{ind.value}</p>
+                      </div>
+                      <div className="mt-1.5 h-1 rounded-full bg-white/10">
+                        <div className={`h-1 rounded-full ${ind.bar}`} style={{ width: `${ind.level}%` }} />
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-3">
+                <p className="text-sm font-semibold text-emerald-200">Orientado a la tarea</p>
+                <p className="text-[10px] uppercase tracking-wider text-slate-400">Ejemplo ilustrativo</p>
+              </div>
+            </div>
           </div>
           {/* Velo para garantizar contraste del texto sobre la ilustración */}
           <div

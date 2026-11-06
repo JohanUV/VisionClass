@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Eye, TrendingUp, UserCheck, Users } from "lucide-react";
+import { BookOpen, Eye, UserCheck, Users } from "lucide-react";
 
 type Props = {
   totalUsers: number;
@@ -25,16 +25,15 @@ export function AdminPanelOverview({
     <section className="space-y-8">
       <div>
         <h1 className="text-3xl mb-2">Panel de administración</h1>
-        <p className="text-muted-foreground">Gestiona usuarios, cursos y la plataforma</p>
+        <p className="text-muted-foreground">Gestiona usuarios, cursos, permisos de investigación y políticas de privacidad.</p>
       </div>
 
-      <div className="grid md:grid-cols-4 gap-6">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6 text-primary" />
+              <Users className="w-6 h-6 text-primary" aria-hidden="true" />
             </div>
-            <TrendingUp className="w-5 h-5 text-success" />
           </div>
           <div className="text-2xl mb-1">{totalUsers}</div>
           <div className="text-sm text-muted-foreground">Usuarios totales</div>
@@ -43,9 +42,8 @@ export function AdminPanelOverview({
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
-              <UserCheck className="w-6 h-6 text-success" />
+              <UserCheck className="w-6 h-6 text-success" aria-hidden="true" />
             </div>
-            <span className="text-sm text-muted-foreground">Activos</span>
           </div>
           <div className="text-2xl mb-1">{totalStudents}</div>
           <div className="text-sm text-muted-foreground">Estudiantes</div>
@@ -54,9 +52,8 @@ export function AdminPanelOverview({
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-primary" />
+              <BookOpen className="w-6 h-6 text-primary" aria-hidden="true" />
             </div>
-            <TrendingUp className="w-5 h-5 text-success" />
           </div>
           <div className="text-2xl mb-1">{totalCourses}</div>
           <div className="text-sm text-muted-foreground">Cursos totales</div>
@@ -65,9 +62,8 @@ export function AdminPanelOverview({
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
-              <Eye className="w-6 h-6 text-warning" />
+              <Eye className="w-6 h-6 text-warning" aria-hidden="true" />
             </div>
-            <span className="text-sm text-muted-foreground">Total</span>
           </div>
           <div className="text-2xl mb-1">{totalEnrollments}</div>
           <div className="text-sm text-muted-foreground">Inscripciones</div>
@@ -80,15 +76,15 @@ export function AdminPanelOverview({
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 bg-primary/10 rounded-lg">
               <div className="flex items-center gap-3">
-                <Users className="w-5 h-5 text-primary" />
+                <Users className="w-5 h-5 text-primary" aria-hidden="true" />
                 <span>Estudiantes</span>
               </div>
               <span className="text-xl">{totalStudents}</span>
             </div>
             <div className="flex items-center justify-between p-3 bg-success/10 rounded-lg">
               <div className="flex items-center gap-3">
-                <UserCheck className="w-5 h-5 text-success" />
-                <span>Profesores</span>
+                <UserCheck className="w-5 h-5 text-success" aria-hidden="true" />
+                <span>Docentes</span>
               </div>
               <span className="text-xl">{totalProfessors}</span>
             </div>
@@ -100,14 +96,14 @@ export function AdminPanelOverview({
           <div className="space-y-3">
             <div className="flex items-center justify-between p-3 bg-success/10 rounded-lg">
               <div className="flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-success" />
+                <BookOpen className="w-5 h-5 text-success" aria-hidden="true" />
                 <span>Cursos activos</span>
               </div>
               <span className="text-xl">{activeCourses}</span>
             </div>
             <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
               <div className="flex items-center gap-3">
-                <BookOpen className="w-5 h-5 text-muted-foreground" />
+                <BookOpen className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
                 <span>Cursos inactivos</span>
               </div>
               <span className="text-xl">{inactiveCourses}</span>

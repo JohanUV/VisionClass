@@ -242,7 +242,7 @@ export function TeacherGroupDashboardSection() {
     <section aria-labelledby="teacher-group-title" className="space-y-6">
       <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
         <p className="text-sm font-semibold uppercase tracking-wide text-secondary">Agregados con privacidad</p>
-        <h1 id="teacher-group-title" className="mt-2 text-2xl font-bold text-foreground">Evidencia grupal por actividad</h1>
+        <h2 id="teacher-group-title" className="mt-2 text-2xl font-bold text-foreground">Evidencia grupal por actividad</h2>
         <p className="mt-3 max-w-3xl text-muted-foreground">
           Interpreta cobertura, incertidumbre y distribución del grupo como señales observables, no estados mentales. Este panel está diseñado para presentar agregados sin identificar estudiantes ni ofrecer rankings o vistas individuales.
         </p>

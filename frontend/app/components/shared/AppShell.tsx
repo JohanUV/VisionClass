@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Menu, X } from "lucide-react";
 
@@ -26,8 +26,34 @@ export function AppShell<R extends AppShellRole>({
   const [open, setOpen] = useState(false);
   const config = getNavConfig(role);
   const items = config.getItems();
+  const activeLabel = items.find((item) => item.id === activeItem)?.label;
+
+  // Título de pestaña descriptivo por sección (las páginas de panel son componentes cliente).
+  useEffect(() => {
+    document.title = `${activeLabel ? `${activeLabel} · ` : ""}Panel ${config.roleLabel} · AtenDynex`;
+  }, [activeLabel, config.roleLabel]);
+
+  const goTo = (id: TabByRole[R]) => {
+    onItemChange(id);
+    setOpen(false);
+    // Lleva el foco al contenido nuevo para lectores de pantalla y teclado.
+    window.requestAnimationFrame(() => {
+      const main = document.getElementById("contenido-principal");
+      if (main) {
+        if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
+        main.focus({ preventScroll: false });
+      }
+    });
+  };
 
   return (
+    <>
+    <a
+      href="#contenido-principal"
+      className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-lg"
+    >
+      Saltar al contenido principal
+    </a>
     <header className="w-full sticky top-0 z-30 backdrop-blur-md bg-card/80 border-b border-border shadow-sm">
       <div className="relative max-w-6xl mx-auto px-4 lg:px-2 py-3 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex min-w-0 items-center gap-3">
@@ -53,7 +79,10 @@ export function AppShell<R extends AppShellRole>({
               />
             </div>
             <div className="hidden h-8 w-px bg-border sm:block" aria-hidden="true" />
-            <span className="hidden text-sm font-semibold text-foreground sm:inline">{config.roleLabel}</span>
+            <span className="hidden text-sm font-semibold text-foreground sm:inline">
+              <span className="sr-only">Panel de </span>
+              {config.roleLabel}
+            </span>
           </div>
         </div>
 
@@ -71,10 +100,7 @@ export function AppShell<R extends AppShellRole>({
                 key={item.id}
                 type="button"
                 aria-current={isActive ? "page" : undefined}
-                onClick={() => {
-                  onItemChange(item.id);
-                  setOpen(false);
-                }}
+                onClick={() => goTo(item.id)}
                 className={`px-4 py-2 text-sm rounded-full transition-all ${
                   isActive
                     ? "bg-primary text-primary-foreground shadow-sm"
@@ -94,5 +120,6 @@ export function AppShell<R extends AppShellRole>({
         )}
       </div>
     </header>
+    </>
   );
 }

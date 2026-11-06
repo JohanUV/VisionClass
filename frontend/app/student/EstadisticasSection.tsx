@@ -60,7 +60,7 @@ export function EstadisticasSection() {
   return (
     <section className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold text-foreground">Resumen académico y de sesiones</h2>
+        <h1 className="text-2xl font-semibold text-foreground">Resumen académico y de sesiones</h1>
         <p className="text-sm text-muted-foreground">Resumen académico y señales derivadas de las sesiones de curso.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">

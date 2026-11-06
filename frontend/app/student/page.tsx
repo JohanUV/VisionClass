@@ -33,10 +33,10 @@ export default function StudentPage() {
   }, [token, router]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-muted via-background to-muted">
+    <div className="min-h-screen bg-gradient-to-b from-muted via-background to-muted">
       <StudentNavbar activeTab={activeTab} onTabChange={(tab) => setActiveTab(tab)} />
 
-      <div className="max-w-6xl mx-auto px-4 lg:px-2 py-6 space-y-6">
+      <main id="contenido-principal" tabIndex={-1} className="max-w-6xl mx-auto px-4 lg:px-2 py-6 space-y-6 focus:outline-none">
         {activeTab === "inicio" && (
           <section className="space-y-3">
             <InicioSection
@@ -68,7 +68,7 @@ export default function StudentPage() {
             <AlertasSection />
           </section>
         )}
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

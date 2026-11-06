@@ -155,7 +155,7 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
       <header className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-semibold text-foreground">Bienvenido de nuevo</h2>
+            <h1 className="text-2xl font-semibold text-foreground">Bienvenido de nuevo</h1>
             <p className="text-sm text-muted-foreground">Continúa con tu aprendizaje donde lo dejaste.</p>
           </div>
           <div className="flex items-center gap-2">

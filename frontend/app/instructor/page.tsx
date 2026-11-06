@@ -48,10 +48,10 @@ export default function InstructorPage() {
   }, [activeTab]);
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-muted via-background to-muted">
+    <div className="min-h-screen bg-gradient-to-b from-muted via-background to-muted">
       <InstructorNavbar activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <div className="max-w-6xl mx-auto px-4 lg:px-2 py-6 space-y-6">
+      <main id="contenido-principal" tabIndex={-1} className="max-w-6xl mx-auto px-4 lg:px-2 py-6 space-y-6 focus:outline-none">
         {activeTab === "inicio" && (
           <div className="space-y-6">
             <div className="flex flex-col gap-2">
@@ -66,12 +66,26 @@ export default function InstructorPage() {
 
         {activeTab === "materiales" && (
           <div className="space-y-4">
+            <div>
+              <h1 className="text-2xl font-semibold text-foreground">Cursos y materiales</h1>
+              <p className="text-sm text-muted-foreground">
+                Crea cursos, organiza módulos y lecciones, y publica lecturas, videos y evaluaciones.
+              </p>
+            </div>
             <MaterialesSection />
           </div>
         )}
 
         {activeTab === "estadisticas" && (
           <div className="space-y-8">
+            <div>
+              <h1 className="text-2xl font-semibold text-foreground">
+                {TEACHER_GROUP_DASHBOARD_ENABLED ? "Evidencia grupal y calificaciones" : "Estadísticas y calificaciones"}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                Calificaciones de evaluaciones y evidencia observable agregada; no son diagnósticos individuales.
+              </p>
+            </div>
             <GradeReportSection />
             {TEACHER_GROUP_DASHBOARD_ENABLED ? (
               <TeacherGroupDashboardSection />
@@ -83,8 +97,13 @@ export default function InstructorPage() {
           </div>
         )}
 
-        {activeTab === "observacion" && OBSERVER_ANNOTATION_ENABLED && <ObserverPanel allowScheduling />}
-      </div>
-    </main>
+        {activeTab === "observacion" && OBSERVER_ANNOTATION_ENABLED && (
+          <div className="space-y-4">
+            <h1 className="text-2xl font-semibold text-foreground">Observación</h1>
+            <ObserverPanel allowScheduling />
+          </div>
+        )}
+      </main>
+    </div>
   );
 }

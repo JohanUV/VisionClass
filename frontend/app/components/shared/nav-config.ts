@@ -65,7 +65,7 @@ export const NAV_CONFIG = {
     ],
   },
   admin: {
-    roleLabel: "Administrador",
+    roleLabel: "Administración",
     mobileMenuLabel: "Abrir menú",
     profileMode: "logout-only",
     getItems: () => [

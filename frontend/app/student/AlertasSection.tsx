@@ -61,7 +61,7 @@ export function AlertasSection() {
             <Bell className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h2 className="text-lg">Alertas y notificaciones</h2>
+            <h1 className="text-xl font-semibold">Alertas y notificaciones</h1>
             <p className="text-sm text-muted-foreground">
               Mensajes de tus docentes sobre tu actividad académica.
             </p>

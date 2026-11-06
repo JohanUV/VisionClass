@@ -4,7 +4,6 @@ import { useState } from "react";
 import { Button } from "@/app/ui/button";
 import { Input } from "@/app/ui/input";
 import { Label } from "@/app/ui/label";
-import { Checkbox } from "@/app/ui/checkbox";
 import { Eye, EyeOff, AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/app/ui/alert";
 import { useAuth } from "../context/AuthContext";
@@ -18,7 +17,6 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
@@ -44,8 +42,8 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {error && (
-        <Alert variant="destructive">
-          <AlertCircle className="h-4 w-4" />
+        <Alert variant="destructive" role="alert">
+          <AlertCircle className="h-4 w-4" aria-hidden="true" />
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
@@ -93,17 +91,9 @@ export function LoginForm({ onSuccess }: LoginFormProps) {
         </div>
       </div>
 
-      <div className="flex items-center space-x-2">
-        <Checkbox
-          id="remember"
-          checked={rememberMe}
-          onCheckedChange={(checked) => setRememberMe(checked as boolean)}
-          disabled={isLoading}
-        />
-        <Label htmlFor="remember" className="text-sm cursor-pointer">
-          Mantener sesión iniciada
-        </Label>
-      </div>
+      <p className="text-xs text-slate-500">
+        La sesión se mantiene en este navegador hasta que cierres sesión o expire por seguridad.
+      </p>
 
       <Button type="submit" className="w-full h-11 text-base" disabled={isLoading}>
         {isLoading ? "Iniciando sesión…" : "Iniciar sesión"}

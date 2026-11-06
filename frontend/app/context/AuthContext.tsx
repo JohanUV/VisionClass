@@ -1,7 +1,7 @@
 "use client";
 
-import { createContext, useContext, useState, ReactNode } from "react";
-import { apiFetch } from "../lib/api";
+import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { apiFetch, SESSION_EXPIRED_EVENT } from "../lib/api";
 
 type AuthContextType = {
   token: string | null;
@@ -44,6 +44,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.removeItem(STORAGE_KEY);
     }
   };
+
+  // Si el servidor rechaza el token (expirado o inválido), se cierra la sesión local
+  // y se informa al usuario en la pantalla de acceso.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleExpired = () => {
+      setToken(null);
+      localStorage.removeItem(STORAGE_KEY);
+      if (!window.location.pathname.startsWith("/login")) {
+        window.location.replace("/login?sesion=expirada");
+      }
+    };
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+  }, []);
 
   return (
     <AuthContext.Provider value={{ token, loading, login, setTokenValue, logout }}>

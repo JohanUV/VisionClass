@@ -138,6 +138,12 @@ export function LoginContent() {
             <p className="text-slate-600">Accede a tu plataforma educativa con procesamiento local de señales visuales.</p>
           </div>
 
+          {searchParams.get("sesion") === "expirada" && (
+            <div role="status" className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              Tu sesión expiró o se cerró. Vuelve a iniciar sesión para continuar.
+            </div>
+          )}
+
           <LoginForm onSuccess={handleLogin} />
 
           <div className="mt-6 space-y-3">

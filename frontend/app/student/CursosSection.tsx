@@ -135,7 +135,7 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
               duration,
               level: meta.level || "Intermedio",
               price: "Gratis",
-              image: meta.thumbnail || "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800",
+              image: meta.thumbnail || "/brand/course-placeholder.svg",
               category: meta.field || "programacion",
               description: cleanDescription || "Curso generado por el docente.",
               lessonsCount,

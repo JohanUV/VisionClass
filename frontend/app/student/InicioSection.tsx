@@ -114,7 +114,7 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
             totalLessons,
             completedLessons,
             nextLesson,
-            image: meta.thumbnail || "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800",
+            image: meta.thumbnail || "/brand/course-placeholder.svg",
             category: "Programación",
           } as EnrolledCourse;
         });

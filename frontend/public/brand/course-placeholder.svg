@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Portada genérica de curso">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+    <pattern id="d" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#ffffff" fill-opacity="0.12"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="450" fill="url(#g)"/>
+  <rect width="800" height="450" fill="url(#d)"/>
+  <circle cx="690" cy="70" r="160" fill="#06B6D4" fill-opacity="0.25"/>
+  <g transform="translate(340 165)" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.9">
+    <path d="M0 20 C 40 0 80 0 120 20 L 120 120 C 80 100 40 100 0 120 Z"/>
+    <path d="M60 10 L 60 110"/>
+  </g>
+</svg>

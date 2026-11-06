@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 
 import { EditableProfileMenu } from "./EditableProfileMenu";
 import { LogoutButton } from "./LogoutButton";
@@ -32,11 +32,14 @@ export function AppShell<R extends AppShellRole>({
       <div className="relative max-w-6xl mx-auto px-4 lg:px-2 py-3 flex items-center justify-between gap-2 sm:gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <button
+            type="button"
             className="md:hidden p-2 rounded-lg border border-border"
             onClick={() => setOpen((value) => !value)}
-            aria-label={config.mobileMenuLabel}
+            aria-label={open ? "Cerrar menú" : config.mobileMenuLabel}
+            aria-expanded={open}
+            aria-controls="appshell-nav"
           >
-            <Menu className="w-5 h-5 text-foreground" />
+            {open ? <X className="w-5 h-5 text-foreground" aria-hidden="true" /> : <Menu className="w-5 h-5 text-foreground" aria-hidden="true" />}
           </button>
           <div className="flex items-center gap-3">
             <div className="h-12 w-28 sm:w-40 rounded-lg bg-card p-1 flex items-center justify-center">
@@ -55,6 +58,8 @@ export function AppShell<R extends AppShellRole>({
         </div>
 
         <nav
+          id="appshell-nav"
+          aria-label={`Navegación del panel ${config.roleLabel.toLowerCase()}`}
           className={`${
             open ? "flex" : "hidden"
           } absolute left-4 right-4 top-full z-40 flex-col items-stretch gap-2 rounded-2xl bg-muted px-2 py-2 shadow-lg md:static md:flex md:flex-row md:items-center md:bg-transparent md:px-0 md:py-0 md:shadow-none`}
@@ -65,6 +70,7 @@ export function AppShell<R extends AppShellRole>({
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive ? "page" : undefined}
                 onClick={() => {
                   onItemChange(item.id);
                   setOpen(false);
@@ -72,7 +78,7 @@ export function AppShell<R extends AppShellRole>({
                 className={`px-4 py-2 text-sm rounded-full transition-all ${
                   isActive
                     ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted"
+                    : "text-slate-600 hover:text-foreground hover:bg-muted"
                 }`}
               >
                 {item.label}

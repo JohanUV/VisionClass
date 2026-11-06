@@ -49,15 +49,15 @@ export const NAV_CONFIG = {
     ],
   },
   instructor: {
-    roleLabel: "Profesor",
-    mobileMenuLabel: "Abrir menu",
+    roleLabel: "Docente",
+    mobileMenuLabel: "Abrir menú",
     profileMode: "editable",
     getItems: () => [
       { id: "inicio", label: "Inicio" },
       { id: "materiales", label: "Materiales" },
       {
         id: "estadisticas",
-        label: TEACHER_GROUP_DASHBOARD_ENABLED ? "Evidencia grupal" : "Estadisticas",
+        label: TEACHER_GROUP_DASHBOARD_ENABLED ? "Evidencia grupal" : "Estadísticas",
       },
       ...(OBSERVER_ANNOTATION_ENABLED
         ? ([{ id: "observacion", label: "Observación" }] as const)
@@ -66,13 +66,13 @@ export const NAV_CONFIG = {
   },
   admin: {
     roleLabel: "Administrador",
-    mobileMenuLabel: "Abrir menu",
+    mobileMenuLabel: "Abrir menú",
     profileMode: "logout-only",
     getItems: () => [
       { id: "inicio", label: "Inicio" },
       { id: "usuarios", label: "Usuarios" },
       { id: "cursos", label: "Cursos" },
-      { id: "analytics", label: "Analytics" },
+      { id: "analytics", label: "Analítica" },
     ],
   },
 } satisfies AppShellConfigMap;

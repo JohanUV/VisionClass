@@ -30,7 +30,13 @@ export function AppShell<R extends AppShellRole>({
 
   // Título de pestaña descriptivo por sección (las páginas de panel son componentes cliente).
   useEffect(() => {
-    document.title = `${activeLabel ? `${activeLabel} · ` : ""}Panel ${config.roleLabel} · AtenDynex`;
+    const title = `${activeLabel ? `${activeLabel} · ` : ""}Panel ${config.roleLabel} · AtenDynex`;
+    document.title = title;
+    // Next aplica el título de metadata tras la hidratación; se reafirma en el siguiente ciclo.
+    const timer = window.setTimeout(() => {
+      document.title = title;
+    }, 300);
+    return () => window.clearTimeout(timer);
   }, [activeLabel, config.roleLabel]);
 
   const goTo = (id: TabByRole[R]) => {

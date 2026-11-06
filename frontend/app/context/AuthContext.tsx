@@ -50,10 +50,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const handleExpired = () => {
-      setToken(null);
       localStorage.removeItem(STORAGE_KEY);
       if (!window.location.pathname.startsWith("/login")) {
+        // Navegación completa: el estado en memoria se descarta y se muestra el aviso en /login.
         window.location.replace("/login?sesion=expirada");
+      } else {
+        setToken(null);
       }
     };
     window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);

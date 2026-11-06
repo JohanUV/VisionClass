@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiFetch, BACKEND_URL } from "../lib/api";
-import { LogoutButton } from "../components/shared/LogoutButton";
+import { RolePageHeader } from "../components/shared/RolePageHeader";
 import { useAuth } from "../context/AuthContext";
 import { RESEARCH_DASHBOARD_ENABLED } from "../lib/features";
 
@@ -97,17 +97,41 @@ export default function ResearchPage() {
     finally { setBusy(false); }
   };
 
-  if (!RESEARCH_DASHBOARD_ENABLED) return <main className="min-h-screen p-8"><h1 className="text-2xl font-semibold">Panel de investigación no disponible</h1><p>La función permanece desactivada hasta completar la revisión independiente.</p></main>;
+  if (!RESEARCH_DASHBOARD_ENABLED) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <RolePageHeader roleLabel="Investigador" pageTitle="Investigación no disponible" />
+        <main id="contenido-principal" className="mx-auto max-w-3xl space-y-4 p-6">
+          <h1 className="text-2xl font-semibold">Panel de investigación no disponible en este entorno</h1>
+          <p className="text-muted-foreground">
+            La función permanece desactivada hasta completar la revisión independiente de acceso y exportación.
+          </p>
+          <div className="rounded-xl border border-border bg-card p-4 text-sm">
+            <h2 className="mb-2 font-semibold">Qué ofrecerá este panel cuando esté habilitado</h2>
+            <ul className="list-disc space-y-1 pl-5 text-muted-foreground">
+              <li>Evidencia observable agregada por cohorte, modelo y perfil, con cobertura e incertidumbre.</li>
+              <li>Supresión de celdas con muestra insuficiente (sin conteos parciales).</li>
+              <li>Exportación CSV seudonimizada con permiso vigente, propósito declarado y token de un solo uso.</li>
+            </ul>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
-  return <main className="min-h-screen bg-background p-6 text-foreground"><div className="mx-auto max-w-6xl space-y-6">
-    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-3xl font-semibold">Panel de investigación</h1><p className="text-sm text-muted-foreground">Evidencia observable agregada; no mide estados mentales ni habilita decisiones individuales.</p></div><LogoutButton /></header>
-    {dashboard && <section className="rounded-xl border border-border bg-card p-4"><h2 className="font-semibold">Permiso y propósito</h2><p>{dashboard.grant.project}: {dashboard.grant.purpose}</p><p className="text-sm text-muted-foreground">Caduca: {new Date(dashboard.grant.expires_at).toLocaleString()}</p></section>}
+  return <div className="min-h-screen bg-background text-foreground">
+    <RolePageHeader roleLabel="Investigador" pageTitle="Investigación" />
+    <main id="contenido-principal" className="mx-auto max-w-6xl space-y-6 p-6">
+    <div><h1 className="text-3xl font-semibold">Panel de investigación</h1><p className="text-sm text-muted-foreground">Evidencia observable agregada; no mide estados mentales ni habilita decisiones individuales.</p></div>
+    {busy && <p role="status" className="text-sm text-muted-foreground">Cargando…</p>}
+    {!dashboard && !busy && !error && <p className="rounded-xl border border-dashed border-border p-4 text-sm text-muted-foreground">No hay datos de investigación para mostrar todavía.</p>}
+    {dashboard && <section className="rounded-xl border border-border bg-card p-4"><h2 className="font-semibold">Permiso y propósito</h2><p>{dashboard.grant.project}: {dashboard.grant.purpose}</p><p className="text-sm text-muted-foreground">Caduca: {new Date(dashboard.grant.expires_at).toLocaleString("es-EC")}</p></section>}
     {dashboard && <section className="grid gap-3 rounded-xl border border-border bg-card p-4 md:grid-cols-5" aria-label="Filtros de investigación">
       <Filter label="Período" value={filters.period} options={dashboard.filter_options.periods} onChange={(period) => setFilters({ ...filters, period })} />
       <Filter label="Cohorte" value={filters.cohort} options={dashboard.filter_options.cohorts} onChange={(cohort) => setFilters({ ...filters, cohort })} />
       <Filter label="Modelo" value={filters.model} options={dashboard.filter_options.models} onChange={(model) => setFilters({ ...filters, model })} />
       <Filter label="Perfil" value={filters.profile} options={dashboard.filter_options.profiles} onChange={(profile) => setFilters({ ...filters, profile })} />
-      <button className="self-end rounded bg-primary p-2 text-primary-foreground disabled:opacity-50" disabled={busy} onClick={() => void load(filters)}>Aplicar filtros</button>
+      <button type="button" className="self-end rounded bg-primary p-2 text-primary-foreground disabled:opacity-50" disabled={busy} onClick={() => void load(filters)}>Aplicar filtros</button>
     </section>}
     {error && <p role="alert" className="rounded border border-destructive/30 bg-destructive/10 p-3 text-destructive">{error}</p>}
     {dashboard?.cells.map((cell) => <article key={`${cell.cohort}-${cell.model}`} className="rounded-xl border border-border bg-card p-5"><h2 className="text-xl font-semibold">{cell.cohort} · {cell.model}</h2>{cell.status === "suppressed" ? <p className="mt-3 rounded bg-warning/10 p-3">Celda suprimida por protección de muestra ({suppressionReasonLabels[cell.reason_code || ""] || "Criterios de publicación no alcanzados"}). No se muestran conteos parciales.</p> : <div className="mt-4 space-y-4">
@@ -121,9 +145,9 @@ export default function ResearchPage() {
       <div className="grid gap-3 md:grid-cols-2"><EvidenceCard title="Validez" value={cell.validity_evidence} /><EvidenceCard title="Equidad" value={cell.fairness_evidence} /></div>
       <details><summary className="cursor-pointer font-medium">Procedencia, versiones y recursos</summary><pre className="mt-2 overflow-auto rounded bg-aten-bg-dark p-3 text-xs text-aten-text-dark">{JSON.stringify({ provenance: cell.provenance, registry_metrics: cell.registry_metrics, resources: cell.resources, edge_profiles: cell.edge_validation?.profiles }, null, 2)}</pre></details>
     </div>}</article>)}
-    {dashboard && <section className="rounded-xl border border-border bg-card p-4"><h2 className="font-semibold">Exportación con controles de acceso y caducidad</h2><p className="text-sm text-muted-foreground">El CSV seudonimizado utiliza un token de descarga de un solo uso, vinculado al propósito y con caducidad. Exige al menos {dashboard.privacy.minimum_participants} participantes y {dashboard.privacy.minimum_observable_windows} ventanas observables.</p><button className="mt-3 rounded bg-secondary px-4 py-2 text-secondary-foreground disabled:opacity-50" disabled={busy} onClick={() => void exportCsv()}>Exportar selección exacta</button></section>}
+    {dashboard && <section className="rounded-xl border border-border bg-card p-4"><h2 className="font-semibold">Exportación con controles de acceso y caducidad</h2><p className="text-sm text-muted-foreground">El CSV seudonimizado utiliza un token de descarga de un solo uso, vinculado al propósito y con caducidad. Exige al menos {dashboard.privacy.minimum_participants} participantes y {dashboard.privacy.minimum_observable_windows} ventanas observables.</p><button type="button" className="mt-3 rounded bg-secondary px-4 py-2 text-secondary-foreground disabled:opacity-50" disabled={busy} onClick={() => void exportCsv()}>{busy ? "Preparando exportación…" : "Exportar selección exacta (CSV)"}</button></section>}
     {dashboard && <ul className="list-disc space-y-1 pl-6 text-sm text-muted-foreground">{dashboard.limitations.map((item) => <li key={item}>{item}</li>)}</ul>}
-  </div></main>;
+  </main></div>;
 }
 
 function Filter({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (value: string) => void }) {

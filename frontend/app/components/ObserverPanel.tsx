@@ -394,7 +394,7 @@ export function ObserverPanel({ allowScheduling = false }: { allowScheduling?: b
       </div>}
 
       {error && <p role="alert" className="rounded border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
-      {notice && <p role="status" className="rounded border border-success/30 bg-success/10 p-3 text-sm text-success">{notice}</p>}
+      {notice && <p role="status" className="rounded border border-success/30 bg-success/10 p-3 text-sm text-foreground">{notice}</p>}
 
       {!active && <p className="rounded border border-dashed border-border p-4 text-sm text-muted-foreground">No hay una ventana pendiente. Las anotaciones enviadas no pueden editarse.</p>}
       {active?.status === "scheduled" && <div className="rounded border border-secondary/30 bg-secondary/10 p-4">

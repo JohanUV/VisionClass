@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { InstructorNavbar } from "./components/InstructorNavbar";
@@ -39,8 +39,14 @@ export default function InstructorPage() {
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
+  const initialHashSyncedRef = useRef(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
+    // En el primer render se respeta el hash de la URL (enlace directo a una pestaña).
+    if (!initialHashSyncedRef.current) {
+      initialHashSyncedRef.current = true;
+      if (window.location.hash) return;
+    }
     const current = window.location.hash.replace("#", "");
     if (current !== activeTab) {
       window.location.hash = activeTab;

@@ -12,6 +12,7 @@ export type CourseApi = {
   title: string;
   description: string;
   is_active: boolean;
+  category?: string;
   thumbnail?: string;
   owner: UserProfileApi;
 };

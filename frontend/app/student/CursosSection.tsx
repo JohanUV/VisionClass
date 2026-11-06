@@ -70,14 +70,12 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
   const [enrollSubmitting, setEnrollSubmitting] = useState(false);
   const { token } = useAuth();
 
-  const categories = [
-    { id: "todos", label: "Todos los cursos" },
-    { id: "programacion", label: "Programación" },
-    { id: "ia", label: "Inteligencia Artificial" },
-    { id: "diseno", label: "Diseño" },
-    { id: "negocios", label: "Negocios" },
-    { id: "ciencias", label: "Ciencias" },
-  ];
+  const [enrollError, setEnrollError] = useState<string | null>(null);
+  // Categorías reales de los cursos disponibles (no una lista fija).
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(courses.map((course) => course.category).filter(Boolean))).sort();
+    return [{ id: "todos", label: "Todos los cursos" }, ...unique.map((name) => ({ id: name, label: name }))];
+  }, [courses]);
 
   useEffect(() => {
     const load = async () => {
@@ -131,12 +129,13 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
             return {
               id: c.id,
               title: c.title,
-              instructor: c.owner.username || "Docente",
+              instructor:
+                `${c.owner?.first_name || ""} ${c.owner?.last_name || ""}`.trim() || c.owner?.username || "Docente",
               duration,
               level: meta.level || "Intermedio",
               price: "Gratis",
               image: meta.thumbnail || "/brand/course-placeholder.svg",
-              category: meta.field || "programacion",
+              category: c.category || meta.field || "General",
               description: cleanDescription || "Curso generado por el docente.",
               lessonsCount,
               modulesCount,
@@ -171,6 +170,7 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
       notes: "",
     });
     setEnrollCourse(course);
+    setEnrollError(null);
     setEnrollOpen(true);
   };
 
@@ -187,15 +187,16 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
       <div className="mb-8">
         <h1 className="mb-2 text-3xl font-semibold text-foreground">Explorar cursos</h1>
         <p className="text-muted-foreground">Explora los cursos y actividades disponibles en la plataforma.</p>
-        {loading && <p className="mt-2 text-sm text-muted-foreground">Cargando cursos…</p>}
-        {error && <p className="mt-2 text-sm text-destructive">{error}</p>}
+        {loading && <p role="status" className="mt-2 text-sm text-muted-foreground">Cargando cursos…</p>}
+        {error && <p role="alert" className="mt-2 text-sm text-destructive">{error}</p>}
       </div>
 
       <div className="mb-8">
         <div className="relative max-w-2xl">
-          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
           <Input
-            type="text"
+            type="search"
+            aria-label="Buscar cursos por título o docente"
             placeholder="Buscar cursos, docentes…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -205,10 +206,12 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
       </div>
 
         <div className="mb-8">
-          <div className="flex items-center gap-2 overflow-x-auto sm:overflow-visible pb-2 flex-nowrap sm:flex-wrap">
+          <div role="group" aria-label="Filtrar por categoría" className="flex items-center gap-2 overflow-x-auto sm:overflow-visible pb-2 flex-nowrap sm:flex-wrap">
           {categories.map((category) => (
             <button
               key={category.id}
+              type="button"
+              aria-pressed={selectedCategory === category.id}
               onClick={() => setSelectedCategory(category.id)}
               className={`px-4 py-2 rounded-lg whitespace-nowrap transition-colors ${
                 selectedCategory === category.id
@@ -223,7 +226,7 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
       </div>
 
       <div className="mb-6">
-        <p className="text-muted-foreground">
+        <p className="text-muted-foreground" role="status" aria-live="polite">
           {filteredCourses.length} curso{filteredCourses.length !== 1 ? "s" : ""}{" "}
           {selectedCategory !== "todos" &&
             `en ${categories.find((c) => c.id === selectedCategory)?.label || ""}`}
@@ -239,7 +242,7 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
             <div className="relative h-48 overflow-hidden">
               <ImageWithFallback
                 src={course.image}
-                alt={course.title}
+                alt=""
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               />
               <div className="absolute top-3 right-3">
@@ -250,13 +253,13 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
             </div>
 
             <div className="p-6">
-              <h3 className="text-xl mb-2 line-clamp-2">{course.title}</h3>
+              <h2 className="text-xl mb-2 line-clamp-2">{course.title}</h2>
               <p className="mb-3 text-sm text-muted-foreground">{course.instructor}</p>
               <p className="mb-4 line-clamp-2 text-sm text-muted-foreground">{course.description}</p>
 
               <div className="mb-4 flex items-center gap-4 text-sm text-muted-foreground">
                 <div className="flex items-center gap-1">
-                  <Clock className="w-4 h-4" />
+                  <Clock className="w-4 h-4" aria-hidden="true" />
                   <span>{course.duration}</span>
                 </div>
               </div>
@@ -268,7 +271,11 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
 
               <div className="flex items-center justify-between border-t border-border pt-4">
                 <div className="text-xl text-primary">{course.price}</div>
-                <Button size="sm" onClick={() => openEnroll(course)}>
+                <Button
+                  size="sm"
+                  onClick={() => openEnroll(course)}
+                  aria-label={`${enrolledIds.has(course.id) ? "Continuar" : "Inscribirse en"} ${course.title}`}
+                >
                   {enrolledIds.has(course.id) ? "Continuar" : "Inscribirse"}
                 </Button>
               </div>
@@ -277,10 +284,10 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
         ))}
       </div>
 
-      {filteredCourses.length === 0 && (
+      {filteredCourses.length === 0 && !loading && (
         <div className="text-center py-16">
-          <BookOpen className="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-          <h3 className="text-xl mb-2">No se encontraron cursos</h3>
+          <BookOpen className="mx-auto mb-4 h-16 w-16 text-muted-foreground" aria-hidden="true" />
+          <h2 className="text-xl mb-2">No se encontraron cursos</h2>
           <p className="mb-6 text-muted-foreground">Intenta con otros términos de búsqueda o categorías</p>
           <Button
             variant="outline"
@@ -299,22 +306,25 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
           <DialogHeader>
             <DialogTitle>Confirmar inscripción</DialogTitle>
             <DialogDescription>
-              Completa los datos para matricularte en {enrollCourse?.title || "el curso"}.
+              Confirma tu inscripción en {enrollCourse?.title || "el curso"}. Solo nombre y correo son necesarios;
+              el resto de campos es opcional y puedes dejarlos vacíos.
             </DialogDescription>
           </DialogHeader>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Nombre completo</Label>
+              <Label htmlFor="enroll-fullName">Nombre completo</Label>
               <Input
+                id="enroll-fullName"
                 value={enrollForm.fullName}
                 onChange={(e) => setEnrollForm((prev) => ({ ...prev, fullName: e.target.value }))}
                 placeholder="Nombre y apellido"
               />
             </div>
             <div className="space-y-2">
-              <Label>Correo institucional</Label>
+              <Label htmlFor="enroll-email">Correo institucional</Label>
               <Input
+                id="enroll-email"
                 value={enrollForm.email}
                 onChange={(e) => setEnrollForm((prev) => ({ ...prev, email: e.target.value }))}
                 placeholder="correo@universidad.edu"
@@ -322,40 +332,45 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
               />
             </div>
             <div className="space-y-2">
-              <Label>Código de estudiante</Label>
+              <Label htmlFor="enroll-studentCode">Código de estudiante (opcional)</Label>
               <Input
+                id="enroll-studentCode"
                 value={enrollForm.studentCode}
                 onChange={(e) => setEnrollForm((prev) => ({ ...prev, studentCode: e.target.value }))}
                 placeholder="2025-0001"
               />
             </div>
             <div className="space-y-2">
-              <Label>Carrera</Label>
+              <Label htmlFor="enroll-career">Carrera (opcional)</Label>
               <Input
+                id="enroll-career"
                 value={enrollForm.career}
                 onChange={(e) => setEnrollForm((prev) => ({ ...prev, career: e.target.value }))}
                 placeholder="Ingeniería en Sistemas"
               />
             </div>
             <div className="space-y-2">
-              <Label>Semestre</Label>
+              <Label htmlFor="enroll-semester">Semestre (opcional)</Label>
               <Input
+                id="enroll-semester"
                 value={enrollForm.semester}
                 onChange={(e) => setEnrollForm((prev) => ({ ...prev, semester: e.target.value }))}
                 placeholder="5"
               />
             </div>
             <div className="space-y-2">
-              <Label>Teléfono</Label>
+              <Label htmlFor="enroll-phone">Teléfono (opcional)</Label>
               <Input
+                id="enroll-phone"
                 value={enrollForm.phone}
                 onChange={(e) => setEnrollForm((prev) => ({ ...prev, phone: e.target.value }))}
                 placeholder="+593 999 000 000"
               />
             </div>
             <div className="md:col-span-2 space-y-2">
-              <Label>Observaciones</Label>
+              <Label htmlFor="enroll-notes">Observaciones (opcional)</Label>
               <Textarea
+                id="enroll-notes"
                 value={enrollForm.notes}
                 onChange={(e) => setEnrollForm((prev) => ({ ...prev, notes: e.target.value }))}
                 placeholder="Necesidades o comentarios adicionales"
@@ -364,6 +379,11 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
             </div>
           </div>
 
+          {enrollError && (
+            <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+              {enrollError}
+            </p>
+          )}
           <DialogFooter className="gap-2 sm:gap-0">
             <Button variant="outline" type="button" onClick={() => setEnrollOpen(false)}>
               Cancelar
@@ -373,6 +393,11 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
               disabled={!token || !enrollCourse || enrollSubmitting}
               onClick={async () => {
                 if (!token || !enrollCourse) return;
+                if (!enrollForm.fullName.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enrollForm.email.trim())) {
+                  setEnrollError("Ingresa tu nombre completo y un correo electrónico válido.");
+                  return;
+                }
+                setEnrollError(null);
                 try {
                   setEnrollSubmitting(true);
                   await apiFetch(
@@ -399,8 +424,8 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
                   setSuccessCourse(enrollCourse);
                   setSuccessOpen(true);
                 } catch (err: unknown) {
-                  const msg = err instanceof Error ? err.message : "No se pudo inscribir";
-                  setError(msg);
+                  const msg = err instanceof Error ? err.message : "No se pudo completar la inscripción.";
+                  setEnrollError(msg);
                 } finally {
                   setEnrollSubmitting(false);
                 }
@@ -416,7 +441,7 @@ export function CursosSection({ onCourseSelect }: CursosSectionProps) {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
-              <CheckCircle className="h-5 w-5 text-success" />
+              <CheckCircle className="h-5 w-5 text-success" aria-hidden="true" />
               Inscripción exitosa
             </DialogTitle>
             <DialogDescription>

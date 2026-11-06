@@ -58,7 +58,7 @@ export function AlertasSection() {
       <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-            <Bell className="h-5 w-5 text-primary" />
+            <Bell className="h-5 w-5 text-primary" aria-hidden="true" />
           </div>
           <div>
             <h1 className="text-xl font-semibold">Alertas y notificaciones</h1>
@@ -70,7 +70,7 @@ export function AlertasSection() {
       </div>
 
       {error && (
-        <div className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -80,16 +80,16 @@ export function AlertasSection() {
           <div key={item.id} className="rounded-xl border border-border bg-card p-5 shadow-sm">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <h3 className="text-base">{item.subject}</h3>
+                <h2 className="text-base font-semibold">{item.subject}</h2>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {formatSender(item.sender)}  {formatDate(item.sent_at || item.created_at)}
+                  {formatSender(item.sender)} · {formatDate(item.sent_at || item.created_at)}
                 </p>
                 {item.course && item.course.title && (
                   <p className="mt-1 text-xs text-muted-foreground">Curso: {item.course.title}</p>
                 )}
               </div>
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                <MailCheck className="w-4 h-4" />
+                <MailCheck className="w-4 h-4" aria-hidden="true" />
                 {item.status === "sent" ? "Enviado" : item.status === "failed" ? "Fallido" : "Pendiente"}
               </div>
             </div>
@@ -97,13 +97,13 @@ export function AlertasSection() {
           </div>
         ))}
 
-        {!items.length && !loading && (
+        {!items.length && !loading && !error && (
           <div className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
             No tienes alertas nuevas por ahora.
           </div>
         )}
         {loading && (
-          <div className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
+          <div role="status" className="rounded-lg border border-border bg-card px-4 py-6 text-sm text-muted-foreground">
             Cargando alertas…
           </div>
         )}

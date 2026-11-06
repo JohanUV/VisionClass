@@ -90,31 +90,31 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
         >
           <div className="absolute inset-0 bg-[#0B1433]" aria-hidden="true" />
           <div className="absolute inset-y-0 right-0 w-full lg:w-[68%]" aria-hidden="true">
-            {/* Foto: Wes Hicks / Unsplash (licencia Unsplash), reflejada horizontalmente. */}
-            <div className="absolute inset-0 -scale-x-100">
+            {/* Foto: Daniel Thomas / Unsplash (licencia Unsplash). */}
+            <div className="absolute inset-0">
               <Image
-                src="/brand/hero-estudiante.jpg"
+                src="/brand/hero-estudiante-portatil.jpg"
                 alt=""
                 fill
                 priority
                 sizes="(min-width: 1024px) 68vw, 100vw"
-                className="object-cover object-left"
+                className="object-cover object-right"
               />
             </div>
             {/* Capa ilustrativa de detección, en coordenadas de la foto (1920×1280) */}
             <svg
-              viewBox="0 0 1920 1280"
+              viewBox="0 0 1920 1277"
               preserveAspectRatio="xMaxYMid slice"
               className="absolute inset-0 h-full w-full"
             >
               <g fill="none" stroke="#67E8F9" strokeLinecap="round">
-                <rect x="1080" y="170" width="320" height="370" rx="14" strokeWidth="2" strokeOpacity="0.45" />
+                <rect x="1050" y="225" width="310" height="360" rx="14" strokeWidth="2" strokeOpacity="0.45" />
                 <path
-                  d="M1080 225 V170 H1135 M1345 170 H1400 V225 M1400 485 V540 H1345 M1135 540 H1080 V485"
+                  d="M1050 280 V225 H1105 M1305 225 H1360 V280 M1360 530 V585 H1305 M1105 585 H1050 V530"
                   strokeWidth="8"
                 />
               </g>
-              <g transform="translate(1080 112)">
+              <g transform="translate(1050 167)">
                 <rect width="330" height="46" rx="10" fill="#67E8F9" />
                 <circle cx="26" cy="23" r="8" fill="#047857" />
                 <text x="46" y="31" fontSize="23" fontWeight="700" fill="#0B1433">
@@ -122,11 +122,11 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                 </text>
               </g>
               <g fill="#FDE68A">
-                <circle cx="1173" cy="341" r="7" />
-                <circle cx="1254" cy="337" r="7" />
+                <circle cx="1169" cy="410" r="7" />
+                <circle cx="1289" cy="412" r="7" />
               </g>
               <path
-                d="M1173 341 L1020 640 M1254 337 L1080 650"
+                d="M1169 410 L1420 760 M1289 412 L1520 770"
                 stroke="#FDE68A"
                 strokeWidth="4"
                 strokeDasharray="12 10"

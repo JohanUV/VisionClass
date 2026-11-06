@@ -10,10 +10,12 @@ export default function SeguridadPage() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar onNavigateToLogin={() => router.push("/login")} />
 
-      <section className="pt-28 pb-14 px-4 lg:px-2">
+      <main id="contenido-principal">
+
+      <section className="pt-28 md:pt-36 pb-14 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-sm font-semibold text-sky-600">Seguridad</p>
-          <h1 className="text-4xl md:text-5xl font-semibold mt-2">
+          <p className="text-sm font-semibold uppercase tracking-wide text-indigo-700">Seguridad</p>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold mt-2 tracking-tight">
             Controles de seguridad de la plataforma
           </h1>
           <p className="text-slate-600 mt-4 text-lg">
@@ -23,9 +25,9 @@ export default function SeguridadPage() {
         </div>
       </section>
 
-      <section className="px-4 lg:px-2 pb-16">
+      <section className="px-4 sm:px-6 pb-16">
         <div className="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
             <h2 className="text-2xl font-semibold">Seguridad técnica</h2>
             {/* TODO(legal/compliance): reescritura de garantías técnicas. Ver TECH_DEBT.md */}
             <ul className="space-y-2 text-sm text-slate-600 list-disc list-inside">
@@ -35,7 +37,7 @@ export default function SeguridadPage() {
               <li>Protección de endpoints críticos y validación de datos.</li>
             </ul>
           </div>
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
             <h2 className="text-2xl font-semibold">Operación segura</h2>
             {/* TODO(legal/compliance): reescritura de garantías técnicas. Ver TECH_DEBT.md */}
             <ul className="space-y-2 text-sm text-slate-600 list-disc list-inside">
@@ -48,7 +50,7 @@ export default function SeguridadPage() {
         </div>
       </section>
 
-      <section className="px-4 lg:px-2 pb-20">
+      <section className="px-4 sm:px-6 pb-20">
         <div className="max-w-5xl mx-auto bg-slate-900 text-white rounded-3xl p-6 sm:p-8 md:p-10 space-y-4">
           <h2 className="text-2xl font-semibold">Compromiso continuo</h2>
           {/* TODO(legal/compliance): reescritura de garantías técnicas. Ver TECH_DEBT.md */}
@@ -59,6 +61,8 @@ export default function SeguridadPage() {
           </p>
         </div>
       </section>
+
+      </main>
 
       <Footer />
     </div>

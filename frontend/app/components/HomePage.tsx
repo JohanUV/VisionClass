@@ -29,6 +29,13 @@ const HERO_FACTS = [
   { icon: ShieldCheck, label: "Inferencias", value: "Revisión humana" },
 ];
 
+const HERO_INDICATORS = [
+  { label: "Orientación de la cabeza", value: "Hacia la pantalla", tone: "text-pink-300" },
+  { label: "Mirada", value: "En el contenido", tone: "text-emerald-300" },
+  { label: "Parpadeo (EAR)", value: "Normal · 0,29", tone: "text-amber-200" },
+  { label: "Cobertura de señal", value: "96 % observable", tone: "text-sky-300" },
+];
+
 const HERO_USES = [
   {
     icon: GraduationCap,
@@ -82,16 +89,66 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
           className="relative overflow-hidden pt-28 pb-20 md:pt-36 md:pb-32 lg:min-h-[720px]"
         >
           <div className="absolute inset-0 bg-[#0B1433]" aria-hidden="true" />
-          <div className="absolute inset-y-0 right-0 w-full lg:w-[62%]" aria-hidden="true">
-            <Image
-              src="/brand/hero-atencion.svg"
-              alt=""
-              fill
-              priority
-              unoptimized
-              sizes="(min-width: 1024px) 62vw, 100vw"
-              className="object-cover object-center"
-            />
+          <div className="absolute inset-y-0 right-0 w-full lg:w-[68%]" aria-hidden="true">
+            {/* Foto: Wes Hicks / Unsplash (licencia Unsplash), reflejada horizontalmente. */}
+            <div className="absolute inset-0 -scale-x-100">
+              <Image
+                src="/brand/hero-estudiante.jpg"
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1024px) 68vw, 100vw"
+                className="object-cover object-left"
+              />
+            </div>
+            {/* Capa ilustrativa de detección, en coordenadas de la foto (1920×1280) */}
+            <svg
+              viewBox="0 0 1920 1280"
+              preserveAspectRatio="xMaxYMid slice"
+              className="absolute inset-0 h-full w-full"
+            >
+              <g fill="none" stroke="#67E8F9" strokeLinecap="round">
+                <rect x="1080" y="170" width="320" height="370" rx="14" strokeWidth="2" strokeOpacity="0.45" />
+                <path
+                  d="M1080 225 V170 H1135 M1345 170 H1400 V225 M1400 485 V540 H1345 M1135 540 H1080 V485"
+                  strokeWidth="8"
+                />
+              </g>
+              <g transform="translate(1080 112)">
+                <rect width="330" height="46" rx="10" fill="#67E8F9" />
+                <circle cx="26" cy="23" r="8" fill="#047857" />
+                <text x="46" y="31" fontSize="23" fontWeight="700" fill="#0B1433">
+                  Rostro detectado · 0,97
+                </text>
+              </g>
+              <g fill="#FDE68A">
+                <circle cx="1173" cy="341" r="7" />
+                <circle cx="1254" cy="337" r="7" />
+              </g>
+              <path
+                d="M1173 341 L1020 640 M1254 337 L1080 650"
+                stroke="#FDE68A"
+                strokeWidth="4"
+                strokeDasharray="12 10"
+              />
+            </svg>
+            {/* Indicadores ilustrativos */}
+            <ul className="hidden lg:grid absolute right-6 top-[54%] w-[26rem] grid-cols-2 gap-2.5">
+              {HERO_INDICATORS.map((ind) => (
+                <li
+                  key={ind.label}
+                  className="rounded-xl bg-slate-950/75 px-4 py-2.5 backdrop-blur-sm ring-1 ring-white/15"
+                >
+                  <p className={`text-xs font-semibold ${ind.tone}`}>{ind.label}</p>
+                  <p className="text-sm font-semibold text-white">{ind.value}</p>
+                </li>
+              ))}
+              <li className="col-span-2 flex items-center gap-2 rounded-full bg-emerald-900/90 px-4 py-2 ring-1 ring-emerald-400">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
+                <span className="text-sm font-semibold text-emerald-50">Estado: orientado a la tarea</span>
+              </li>
+              <li className="col-span-2 text-[11px] text-slate-200">Ejemplo ilustrativo · procesamiento local</li>
+            </ul>
           </div>
           {/* Velo para garantizar contraste del texto sobre la ilustración */}
           <div

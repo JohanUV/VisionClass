@@ -35,3 +35,7 @@
 ## Estado
 
 Todos estos recursos son provisionales y reemplazables sin cambiar los nombres públicos de los archivos.
+
+## Créditos de imágenes
+
+- `hero-estudiante.jpg`: fotografía de Wes Hicks en Unsplash (https://unsplash.com/es/fotos/hombre-con-auriculares-mientras-esta-sentado-en-una-silla-frente-a-macbook-4-EeTnaC1S4), Licencia Unsplash (uso comercial permitido, sin atribución obligatoria). Se muestra reflejada horizontalmente en la portada; la capa de detección y los indicadores son ilustrativos.

@@ -65,7 +65,7 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
           <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-cyan-400/30 blur-3xl" aria-hidden="true" />
           <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-50" aria-hidden="true" />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 xl:px-0 grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
             <div className="space-y-7 text-white">
               <p className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-sm text-white">
                 <span className="inline-block h-2 w-2 rounded-full bg-emerald-300" aria-hidden="true" />
@@ -172,7 +172,8 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
         </section>
 
         {/* Beneficios */}
-        <section aria-labelledby="beneficios-titulo" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-10">
+        <section aria-labelledby="beneficios-titulo" className="px-4 sm:px-6 lg:px-8 py-16">
+          <div className="max-w-7xl mx-auto space-y-10">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-indigo-700">Por qué AtenDynex</p>
@@ -206,6 +207,7 @@ export function HomePage({ onNavigateToLogin }: HomePageProps) {
                 <p className="text-sm text-slate-600 mt-2 leading-relaxed">{card.desc}</p>
               </article>
             ))}
+          </div>
           </div>
         </section>
 

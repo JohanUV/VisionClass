@@ -7,7 +7,7 @@ const phases = ["Frontal", "Ojos izquierda", "Ojos derecha", "Regreso frontal"];
 function ProductMockup() {
   return (
     <div
-      className="relative mx-auto w-full max-w-[600px]"
+      className="relative mx-auto mb-14 w-full max-w-[600px]"
       role="img"
       aria-label="Vista de la plataforma: calibración ocular local en el navegador, con la revisión humana como paso posterior"
     >
@@ -67,7 +67,7 @@ function ProductMockup() {
         </div>
       </div>
 
-      <div className="absolute -left-3 top-24 hidden items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-xl sm:flex">
+      <div className="absolute -left-8 top-[47%] hidden items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-xl sm:flex">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
           <ShieldCheck className="h-5 w-5" aria-hidden="true" />
         </span>
@@ -76,7 +76,7 @@ function ProductMockup() {
           <span className="text-aten-text-muted">La imagen no se envía</span>
         </span>
       </div>
-      <div className="absolute -bottom-6 -right-2 hidden items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-xl sm:flex">
+      <div className="absolute -bottom-14 -right-4 hidden items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-xl sm:flex">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-aten-primary">
           <UserCheck className="h-5 w-5" aria-hidden="true" />
         </span>

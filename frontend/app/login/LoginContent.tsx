@@ -204,46 +204,40 @@ export function LoginContent() {
         <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-cyan-400/30 blur-3xl" aria-hidden="true" />
 
         <div className="relative z-10 max-w-lg">
-          <p className="text-sm font-semibold uppercase tracking-wide text-cyan-200">AtenDynex</p>
-          <h2 className="mt-2 mb-10 text-3xl font-semibold leading-tight">Evidencia observable con privacidad por diseño</h2>
-          <div className="space-y-6">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0">
-                <Eye className="w-6 h-6" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="mb-1 text-lg font-semibold">Procesamiento local</h3>
-                <p className="text-indigo-100">
-                  Procesamiento local de características visuales para registrar evidencia observable autorizada.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0">
-                <Waypoints className="w-6 h-6" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="mb-1 text-lg font-semibold">Inferencias con incertidumbre</h3>
-                <p className="text-indigo-100">
-                  Inferencias basadas en señales observables, sujetas a incertidumbre y revisión humana.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0">
-                <Shield className="w-6 h-6" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="mb-1 text-lg font-semibold">Privacidad por diseño</h3>
-                <p className="text-indigo-100">
-                  En el modo predeterminado no se transmiten ni persisten imágenes o video; se procesan localmente
-                  características autorizadas.
-                </p>
-              </div>
-            </div>
-          </div>
+          <p className="text-sm font-semibold uppercase tracking-wide text-cyan-200">Antes de empezar</p>
+          <h2 className="mt-2 text-3xl font-semibold leading-tight">Tu sesión en 3 pasos</h2>
+          <p className="mt-3 mb-8 text-indigo-100">
+            Después de iniciar sesión, el curso te guiará. Ten esto listo para avanzar sin repetir la calibración.
+          </p>
+          <ol className="space-y-4">
+            {[
+              { icon: Shield, title: "Acepta el consentimiento", text: "Lee las finalidades y autoriza el uso local de la cámara." },
+              { icon: Eye, title: "Calibra con buena luz", text: "Luz de frente, rostro centrado y cabeza quieta; mueve solo los ojos." },
+              { icon: Waypoints, title: "Sigue tu curso", text: "Lecturas, videos y evaluación. La imagen se procesa en tu navegador." },
+            ].map(({ icon: Icon, title, text }, index) => (
+              <li key={title} className="flex items-start gap-4 rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm">
+                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-cyan-300 text-[0.65rem] font-bold text-indigo-900">
+                    {index + 1}
+                  </span>
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold">{title}</h3>
+                  <p className="mt-0.5 text-sm text-indigo-100">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Link
+            href="/#preparacion"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Ver la guía completa de preparación →
+          </Link>
+          <p className="mt-6 text-xs text-indigo-200/80">
+            Evidencia observable, no medición directa de la atención. Resultados sujetos a revisión humana.
+          </p>
         </div>
 
         {/* TODO(pr-branding): agregar testimonio verificado con autorización escrita */}

@@ -9,6 +9,26 @@ import { landingNavItems } from "./content";
 export function LandingHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState("");
+
+  useEffect(() => {
+    const ids = landingNavItems.map((item) => item.href.replace("#", ""));
+    const sections = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+    if (sections.length === 0) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setActive(`#${visible.target.id}`);
+      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: [0, 0.25, 0.5, 1] },
+    );
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 12);
@@ -57,7 +77,12 @@ export function LandingHeader() {
             <a
               key={item.label}
               href={item.href}
-              className="text-sm font-medium text-aten-text-muted transition-colors hover:text-aten-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aten-primary"
+              aria-current={active === item.href ? "location" : undefined}
+              className={`relative text-sm font-medium transition-colors hover:text-aten-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-aten-primary ${
+                active === item.href
+                  ? "text-aten-primary after:absolute after:-bottom-[1.35rem] after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-aten-primary"
+                  : "text-aten-text-muted"
+              }`}
             >
               {item.label}
             </a>
@@ -71,6 +96,13 @@ export function LandingHeader() {
           Ingresar
         </Link>
 
+        <div className="flex items-center gap-2 lg:hidden">
+        <Link
+          href="/login"
+          className="inline-flex rounded-xl bg-aten-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-aten-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aten-primary"
+        >
+          Ingresar
+        </Link>
         <button
           type="button"
           aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
@@ -81,6 +113,7 @@ export function LandingHeader() {
         >
           {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
+        </div>
       </div>
 
       {menuOpen && (

@@ -109,7 +109,7 @@ export function Hero() {
           <span className="inline-flex rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-bold tracking-[0.08em] text-aten-primary sm:text-sm">
             {hero.eyebrow}
           </span>
-          <h1 className="mt-7 max-w-3xl text-4xl font-bold leading-[1.08] tracking-[-0.04em] text-aten-text sm:text-5xl lg:text-[3.6rem]">
+          <h1 className="mt-7 max-w-3xl text-3xl font-bold leading-[1.1] tracking-[-0.035em] text-aten-text sm:text-4xl lg:text-[2.9rem]">
             {hero.title}
           </h1>
           <p className="mt-6 max-w-2xl text-base leading-7 text-aten-text-muted sm:text-lg sm:leading-8">
@@ -133,14 +133,15 @@ export function Hero() {
             </a>
           </div>
 
-          <div className="mt-7 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs font-medium text-aten-text-muted sm:text-sm">
-            {hero.microNotes.map((note, index) => (
-              <span key={note} className="inline-flex items-center gap-3">
-                {index > 0 && <span className="h-1 w-1 rounded-full bg-aten-primary/50" aria-hidden="true" />}
-                {note}
-              </span>
+          <dl className="mt-9 grid gap-3 sm:grid-cols-3">
+            {hero.facts.map((fact) => (
+              <div key={fact.title} className="rounded-xl border border-aten-border bg-white/80 p-4 shadow-sm">
+                <dt className="text-[0.7rem] font-bold uppercase tracking-[0.14em] text-aten-primary">{fact.title}</dt>
+                <dd className="mt-1.5 text-sm leading-5 text-aten-text">{fact.text}</dd>
+              </div>
             ))}
-          </div>
+          </dl>
+
           <Link
             href={hero.tertiaryHref}
             className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-aten-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aten-primary"

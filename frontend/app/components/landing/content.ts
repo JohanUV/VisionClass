@@ -17,20 +17,20 @@ export const landingNavItems: LandingNavItem[] = [
 ];
 
 export const hero = {
-  eyebrow: "Herramienta de observación educativa",
-  title: "Aprende con tu cámara, sin que tu imagen salga del navegador",
+  eyebrow: "Aula virtual para investigación educativa",
+  title: "Cursos en línea que observan, con tu permiso, si tu mirada sigue la clase",
   subtitle:
-    "AtenDynex registra evidencia observable de orientación hacia la tarea mientras lees, ves videos y respondes evaluaciones. El análisis ocurre en tu computador y sus resultados son inferencias sujetas a revisión humana, no mediciones de tu atención.",
+    "En AtenDynex tomas lecturas, videos y evaluaciones como en cualquier aula virtual. Mientras tanto, tu cámara web detecta en tu propio computador si estás orientado hacia la pantalla. Las imágenes no se guardan ni se envían, y los resultados son estimaciones que revisan personas: no miden tu atención.",
   primaryCta: "Ingresar a la plataforma",
   secondaryCta: "Prepárate para tu sesión",
   primaryHref: "/login",
   secondaryHref: "#preparacion",
   tertiaryCta: "Evaluación institucional y documentación técnica",
   tertiaryHref: "/documentacion",
-  microNotes: [
-    "Procesamiento visual local",
-    "Privacidad por diseño",
-    "Sin transmisión de imágenes ni video",
+  facts: [
+    { title: "Qué es", text: "Un aula virtual con lecturas, videos y evaluaciones." },
+    { title: "Qué usa", text: "Tu cámara web, solo con tu consentimiento." },
+    { title: "Para qué", text: "Investigar cómo varía la orientación hacia la tarea durante una clase." },
   ],
 } as const;
 

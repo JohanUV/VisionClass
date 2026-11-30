@@ -20,7 +20,7 @@ export const hero = {
   eyebrow: "Aula virtual para investigación educativa",
   title: "Cursos en línea que observan, con tu permiso, si tu mirada sigue la clase",
   subtitle:
-    "En AtenDynex tomas lecturas, videos y evaluaciones como en cualquier aula virtual. Mientras tanto, tu cámara web detecta en tu propio computador si estás orientado hacia la pantalla. Las imágenes no se guardan ni se envían, y los resultados son estimaciones que revisan personas: no miden tu atención.",
+    "En AtenDynex tomas lecturas, videos y evaluaciones como en cualquier aula virtual. Mientras tanto, tu cámara web registra cada 5 segundos si tu rostro y tu mirada están orientados hacia la pantalla, y cómo cambia eso durante la clase: cuánto se mantiene, cuándo se desvía y cuánto tarda en volver. Es conducta visible, no lo que piensas; por eso la revisan personas. Las imágenes no se guardan ni se envían.",
   primaryCta: "Ingresar a la plataforma",
   secondaryCta: "Prepárate para tu sesión",
   primaryHref: "/login",
@@ -29,8 +29,8 @@ export const hero = {
   tertiaryHref: "/documentacion",
   facts: [
     { title: "Qué es", text: "Un aula virtual con lecturas, videos y evaluaciones." },
-    { title: "Qué usa", text: "Tu cámara web, solo con tu consentimiento." },
-    { title: "Para qué", text: "Investigar cómo varía la orientación hacia la tarea durante una clase." },
+    { title: "Qué registra", text: "Si tu rostro y tu mirada están hacia la pantalla, cada 5 segundos." },
+    { title: "Para qué", text: "Investigar qué tan estable es esa orientación durante una clase." },
   ],
 } as const;
 

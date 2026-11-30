@@ -1,88 +1,87 @@
 import Link from "next/link";
-import { ArrowRight, ListChecks, ShieldCheck, UserCheck } from "lucide-react";
+import { ArrowRight, Camera, ListChecks, Play, UserCheck } from "lucide-react";
 import { hero, heroVisual } from "./content";
 
-const phases = ["Frontal", "Ojos izquierda", "Ojos derecha", "Regreso frontal"];
+// Ejemplo ilustrativo de una sesión: o = hacia la pantalla, f = fuera de la pantalla, n = no observable.
+const sampleWindows = "oooooofooooooonnoooffooooooo".split("");
+const windowStyles: Record<string, string> = {
+  o: "bg-aten-primary",
+  f: "bg-amber-400",
+  n: "bg-slate-200 [background-image:repeating-linear-gradient(135deg,transparent_0_3px,rgba(100,116,139,0.45)_3px_4px)]",
+};
+const legend = [
+  { key: "o", label: "Hacia la pantalla" },
+  { key: "f", label: "Fuera de la pantalla" },
+  { key: "n", label: "No se pudo observar" },
+];
 
 function ProductMockup() {
   return (
     <div
       className="relative mx-auto mb-14 w-full max-w-[600px]"
       role="img"
-      aria-label="Vista de la plataforma: calibración ocular local en el navegador, con la revisión humana como paso posterior"
+      aria-label="Ejemplo ilustrativo: una lección en video con la cámara activa y, debajo, la sesión dividida en ventanas de 5 segundos marcadas como hacia la pantalla, fuera de la pantalla o no observable"
     >
       <div aria-hidden="true" className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-indigo-200/60 via-white to-cyan-100/70 blur-2xl" />
 
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_90px_rgba(30,27,75,0.22)]">
-        <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5" aria-hidden="true">
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_30px_90px_rgba(30,27,75,0.22)]" aria-hidden="true">
+        <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5">
           <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
           <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
           <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
           <span className="ml-3 flex-1 truncate rounded-md bg-white px-3 py-1 text-[0.7rem] text-slate-500 ring-1 ring-slate-200">
-            atendynex · curso · calibración
+            atendynex · curso · lección en video
           </span>
         </div>
 
-        <div className="relative bg-[#141631] px-5 pb-5 pt-5 text-white sm:px-7" aria-hidden="true">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-[0.6rem] font-bold uppercase tracking-[0.2em] text-indigo-300">Paso previo al curso</span>
-              <p className="mt-1 text-base font-semibold sm:text-lg">Calibración ocular local</p>
+        <div className="p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aten-text-muted">Lo que ves tú</span>
+              <p className="truncate text-sm font-semibold text-aten-text sm:text-base">Lección 2 · Video de la clase</p>
             </div>
-            <div className="text-right">
-              <span className="text-[0.65rem] text-slate-400">Progreso</span>
-              <p className="text-base font-bold text-indigo-300">75%</p>
-            </div>
-          </div>
-          <div className="mt-3 h-1 rounded-full bg-white/10">
-            <div className="h-1 w-3/4 rounded-full bg-indigo-400" />
-          </div>
-
-          <p className="mt-6 text-center text-xs text-indigo-200 sm:text-sm">Paso 3 de 4 · Mueve solo los ojos hacia el punto</p>
-          <div className="relative mx-auto my-6 flex h-28 items-center justify-end pr-6 sm:h-32">
-            <span className="absolute left-1/2 top-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/5" />
-            <span className="relative flex h-16 w-16 items-center justify-center rounded-full bg-indigo-500/15 ring-1 ring-indigo-400/30">
-              <span className="h-5 w-5 rounded-full border-[3px] border-white bg-indigo-500 shadow-[0_0_24px_rgba(129,140,248,0.9)] motion-safe:animate-pulse" />
+            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-[0.68rem] font-semibold text-emerald-700 ring-1 ring-emerald-200">
+              <Camera className="h-3.5 w-3.5" />
+              Cámara activa · análisis local
             </span>
           </div>
-          <p className="text-center text-[0.7rem] text-slate-300">Ojos derecha: 14/20 muestras válidas</p>
 
-          <div className="mt-5 flex flex-wrap gap-1.5">
-            {phases.map((phase, index) => (
-              <span
-                key={phase}
-                className={`rounded-full px-2.5 py-1 text-[0.62rem] font-medium ring-1 ${
-                  index < 2
-                    ? "bg-emerald-400/10 text-emerald-300 ring-emerald-400/30"
-                    : index === 2
-                      ? "bg-indigo-400/15 text-indigo-200 ring-indigo-400/50"
-                      : "text-slate-400 ring-white/10"
-                }`}
-              >
-                {index < 2 ? "✓ " : `${index + 1} `}
-                {phase}
-              </span>
-            ))}
+          <div className="mt-3 flex h-36 items-center justify-center rounded-xl bg-gradient-to-br from-slate-800 to-indigo-950 sm:h-40">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-white/15 ring-1 ring-white/30">
+              <Play className="h-5 w-5 translate-x-0.5 fill-white text-white" />
+            </span>
           </div>
+
+          <div className="mt-5 rounded-xl border border-aten-border bg-aten-bg p-4">
+            <div className="flex items-baseline justify-between gap-3">
+              <span className="text-[0.62rem] font-bold uppercase tracking-[0.16em] text-aten-primary">Lo que registra AtenDynex</span>
+              <span className="text-[0.65rem] text-aten-text-muted">1 bloque = 5 segundos</span>
+            </div>
+            <div className="mt-3 flex gap-[3px]">
+              {sampleWindows.map((kind, index) => (
+                <span key={index} className={`h-7 flex-1 rounded-[3px] ${windowStyles[kind]}`} />
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
+              {legend.map((item) => (
+                <span key={item.key} className="inline-flex items-center gap-1.5 text-[0.7rem] text-aten-text">
+                  <span className={`h-2.5 w-2.5 rounded-sm ${windowStyles[item.key]}`} />
+                  {item.label}
+                </span>
+              ))}
+            </div>
+          </div>
+          <p className="mt-3 text-center text-[0.65rem] text-aten-text-muted">Ejemplo ilustrativo, no son datos reales.</p>
         </div>
       </div>
 
-      <div className="absolute -left-8 top-[47%] hidden items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-xl sm:flex">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
-          <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <span className="text-xs leading-tight">
-          <strong className="block text-aten-text">Procesado en tu navegador</strong>
-          <span className="text-aten-text-muted">La imagen no se envía</span>
-        </span>
-      </div>
-      <div className="absolute -bottom-14 -right-4 hidden items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-xl sm:flex">
+      <div className="absolute -bottom-12 -right-4 hidden items-center gap-2.5 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-xl sm:flex">
         <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-aten-primary">
           <UserCheck className="h-5 w-5" aria-hidden="true" />
         </span>
         <span className="text-xs leading-tight">
           <strong className="block text-aten-text">{heroVisual.reviewTitle}</strong>
-          <span className="text-aten-text-muted">{heroVisual.reviewSubtitle}</span>
+          <span className="text-aten-text-muted">Personas revisan el registro</span>
         </span>
       </div>
     </div>

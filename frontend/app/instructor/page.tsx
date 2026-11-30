@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { InstructorNavbar } from "./components/InstructorNavbar";
@@ -39,14 +39,8 @@ export default function InstructorPage() {
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, []);
 
-  const initialHashSyncedRef = useRef(false);
   useEffect(() => {
     if (typeof window === "undefined") return;
-    // En el primer render se respeta el hash de la URL (enlace directo a una pestaña).
-    if (!initialHashSyncedRef.current) {
-      initialHashSyncedRef.current = true;
-      if (window.location.hash) return;
-    }
     const current = window.location.hash.replace("#", "");
     if (current !== activeTab) {
       window.location.hash = activeTab;
@@ -54,16 +48,16 @@ export default function InstructorPage() {
   }, [activeTab]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-muted via-background to-muted">
+    <main className="min-h-screen bg-gradient-to-b from-muted via-background to-muted">
       <InstructorNavbar activeTab={activeTab} onTabChange={setActiveTab} />
 
-      <main id="contenido-principal" tabIndex={-1} className="max-w-6xl mx-auto px-4 lg:px-2 py-6 space-y-6 focus:outline-none">
+      <div className="max-w-6xl mx-auto px-4 lg:px-2 py-6 space-y-6">
         {activeTab === "inicio" && (
           <div className="space-y-6">
             <div className="flex flex-col gap-2">
               <h1 className="text-2xl font-semibold text-foreground">Bienvenido, docente</h1>
               <p className="text-sm text-muted-foreground">
-                Gestiona tus cursos, revisa la evidencia observable agregada de tus grupos y ajusta el contenido.
+                Gestiona tus cursos, revisa la atención de tus estudiantes y ajusta el contenido en segundos.
               </p>
             </div>
             <InicioProfesor onTabChange={setActiveTab} />
@@ -72,26 +66,12 @@ export default function InstructorPage() {
 
         {activeTab === "materiales" && (
           <div className="space-y-4">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">Cursos y materiales</h1>
-              <p className="text-sm text-muted-foreground">
-                Crea cursos, organiza módulos y lecciones, y publica lecturas, videos y evaluaciones.
-              </p>
-            </div>
             <MaterialesSection />
           </div>
         )}
 
         {activeTab === "estadisticas" && (
           <div className="space-y-8">
-            <div>
-              <h1 className="text-2xl font-semibold text-foreground">
-                {TEACHER_GROUP_DASHBOARD_ENABLED ? "Evidencia grupal y calificaciones" : "Estadísticas y calificaciones"}
-              </h1>
-              <p className="text-sm text-muted-foreground">
-                Calificaciones de evaluaciones y evidencia observable agregada; no son diagnósticos individuales.
-              </p>
-            </div>
             <GradeReportSection />
             {TEACHER_GROUP_DASHBOARD_ENABLED ? (
               <TeacherGroupDashboardSection />
@@ -103,13 +83,8 @@ export default function InstructorPage() {
           </div>
         )}
 
-        {activeTab === "observacion" && OBSERVER_ANNOTATION_ENABLED && (
-          <div className="space-y-4">
-            <h1 className="text-2xl font-semibold text-foreground">Observación</h1>
-            <ObserverPanel allowScheduling />
-          </div>
-        )}
-      </main>
-    </div>
+        {activeTab === "observacion" && OBSERVER_ANNOTATION_ENABLED && <ObserverPanel allowScheduling />}
+      </div>
+    </main>
   );
 }

@@ -1,8 +1,7 @@
 "use client";
 
-import { EvidenceNotice } from "@/app/components/shared/EvidenceNotice";
 import { useEffect, useMemo, useState } from "react";
-import { Users, Eye, BookOpen, ClipboardCheck } from "lucide-react";
+import { Users, Eye, TrendingUp, BookOpen } from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -28,14 +27,6 @@ const avg = (values: number[]) => {
   const sum = values.reduce((acc, val) => acc + val, 0);
   return Math.round(sum / values.length);
 };
-
-// Promedio solo sobre valores registrados; null = sin evidencia observable (no se trata como 0 %).
-const avgObserved = (values: Array<number | null | undefined>) => {
-  const observed = values.filter((value): value is number => typeof value === "number" && !Number.isNaN(value) && value > 0);
-  return observed.length ? avg(observed) : null;
-};
-
-const formatAttention = (value: number | null) => (value === null ? "No observable" : `${value}%`);
 
 const normalizeNumber = (value: number | null | undefined) => {
   if (typeof value !== "number" || Number.isNaN(value)) return 0;
@@ -85,8 +76,11 @@ export function EstadisticasProfesor() {
   const courseStats = useMemo(() => {
     return courses.map((course) => {
       const courseEnrollments = enrollments.filter((enroll) => enroll.course.id === course.id);
-      const attentionValues = courseEnrollments.map(
-        (enroll) => enroll.enrollment_data.attention_avg ?? enroll.enrollment_data.attention_last
+      const attentionValues = courseEnrollments.map((enroll) =>
+        normalizeNumber(
+          enroll.enrollment_data.attention_avg ??
+            enroll.enrollment_data.attention_last
+        )
       );
       const completionValues = courseEnrollments.map((enroll) =>
         normalizeNumber(enroll.enrollment_data.progress)
@@ -97,7 +91,7 @@ export function EstadisticasProfesor() {
       return {
         course: course.title,
         students: courseEnrollments.length,
-        avgAttention: avgObserved(attentionValues),
+        avgAttention: avg(attentionValues),
         completion: avg(completionValues),
         avgGrade: avg(courseQuizScores) || 0,
       };
@@ -105,8 +99,11 @@ export function EstadisticasProfesor() {
   }, [courses, enrollments, quizAttempts]);
 
   const overallStats = useMemo(() => {
-    const attentionValues = enrollments.map(
-      (enroll) => enroll.enrollment_data.attention_avg ?? enroll.enrollment_data.attention_last
+    const attentionValues = enrollments.map((enroll) =>
+      normalizeNumber(
+        enroll.enrollment_data.attention_avg ??
+          enroll.enrollment_data.attention_last
+      )
     );
     const completionValues = enrollments.map((enroll) =>
       normalizeNumber(enroll.enrollment_data.progress)
@@ -114,7 +111,7 @@ export function EstadisticasProfesor() {
     const gradeValues = quizAttempts.map((attempt) => normalizeNumber(attempt.score ?? 0));
     return {
       students: enrollments.length,
-      avgAttention: avgObserved(attentionValues),
+      avgAttention: avg(attentionValues),
       avgCompletion: avg(completionValues),
       avgGrade: avg(gradeValues),
     };
@@ -175,82 +172,126 @@ export function EstadisticasProfesor() {
       else buckets.bajo += 1;
     });
     return [
-      { name: "Indicador 90–100 %", value: buckets.excelente },
-      { name: "Indicador 80–89 %", value: buckets.bueno },
-      { name: "Indicador 70–79 %", value: buckets.regular },
-      { name: "Indicador < 70 %", value: buckets.bajo },
+      { name: "Excelente (90-100)", value: buckets.excelente },
+      { name: "Bueno (80-89)", value: buckets.bueno },
+      { name: "Regular (70-79)", value: buckets.regular },
+      { name: "Necesita Apoyo (<70)", value: buckets.bajo },
     ];
   }, [enrollments]);
 
   const attentionByCourse = useMemo(() => {
-    return courseStats
-      .filter((course) => course.avgAttention !== null)
-      .map((course) => ({
-        course: course.course,
-        attention: course.avgAttention as number,
-      }));
+    return courseStats.map((course) => ({
+      course: course.course,
+      attention: course.avgAttention,
+    }));
   }, [courseStats]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
-        <h2 className="text-2xl mb-2">Evidencia observable y rendimiento por curso</h2>
+        <h1 className="text-3xl mb-2">Estadísticas del docente</h1>
         <p className="text-muted-foreground">
-          Rendimiento académico y evidencia observable agregada de tus cursos.
+          Análisis del rendimiento y la atención basada en actividad real de los estudiantes.
         </p>
-        <EvidenceNotice className="mt-4" />
       </div>
 
       {error && (
-        <div role="alert" className="mb-6 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <div className="mb-6 rounded-lg border border-destructive/20 bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
-      {loading && <p role="status" className="mb-6 text-sm text-muted-foreground">Cargando estadísticas…</p>}
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        {[
-          { label: "Estudiantes inscritos", value: String(overallStats.students), icon: Users, tone: "bg-primary/10 text-primary" },
-          { label: "Atención observable (indicador)", value: formatAttention(overallStats.avgAttention), icon: Eye, tone: "bg-success/10 text-success" },
-          { label: "Progreso promedio", value: `${overallStats.avgCompletion}%`, icon: BookOpen, tone: "bg-primary/10 text-primary" },
-          { label: "Calificación promedio", value: overallStats.avgGrade ? String(overallStats.avgGrade) : "Sin evaluaciones", icon: ClipboardCheck, tone: "bg-warning/10 text-warning" },
-        ].map(({ label, value, icon: Icon, tone }) => (
-          <div key={label} className="bg-card rounded-xl p-6 shadow-sm">
-            <div className={`mb-4 flex h-12 w-12 items-center justify-center rounded-lg ${tone}`}>
-              <Icon className="h-6 w-6" aria-hidden="true" />
+      <div className="grid md:grid-cols-4 gap-6 mb-8">
+        <div className="bg-card rounded-xl p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+              <Users className="w-6 h-6 text-primary" />
             </div>
-            <div className="text-2xl mb-1">{value}</div>
-            <div className="text-sm text-muted-foreground">{label}</div>
+            <TrendingUp className="w-5 h-5 text-success" />
           </div>
-        ))}
+          <div className="text-2xl mb-1">{overallStats.students}</div>
+          <div className="text-sm text-muted-foreground">Estudiantes totales</div>
+        </div>
+
+        <div className="bg-card rounded-xl p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
+              <Eye className="w-6 h-6 text-success" />
+            </div>
+            <TrendingUp className="w-5 h-5 text-success" />
+          </div>
+          <div className="text-2xl mb-1">{overallStats.avgAttention}%</div>
+          <div className="text-sm text-muted-foreground">Atención promedio</div>
+        </div>
+
+        <div className="bg-card rounded-xl p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
+              <BookOpen className="w-6 h-6 text-primary" />
+            </div>
+            <TrendingUp className="w-5 h-5 text-success" />
+          </div>
+          <div className="text-2xl mb-1">{overallStats.avgCompletion}%</div>
+          <div className="text-sm text-muted-foreground">Progreso promedio</div>
+        </div>
+
+        <div className="bg-card rounded-xl p-6 shadow-sm">
+          <div className="flex items-center justify-between mb-4">
+            <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
+              <TrendingUp className="w-6 h-6 text-warning" />
+            </div>
+            <TrendingUp className="w-5 h-5 text-success" />
+          </div>
+          <div className="text-2xl mb-1">{overallStats.avgGrade || "—"}</div>
+          <div className="text-sm text-muted-foreground">Calificación promedio</div>
+        </div>
       </div>
 
       <div className="bg-card rounded-xl shadow-sm mb-8 overflow-hidden">
         <div className="p-6 border-b border-border">
           <h3 className="text-xl">Rendimiento por curso</h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            &quot;No observable&quot; indica que no hay sesiones con señal suficiente; no equivale a 0 %.
-          </p>
         </div>
-        <div className="overflow-x-auto" role="region" aria-label="Tabla de rendimiento por curso" tabIndex={0}>
-          <table className="w-full min-w-[640px]">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[720px]">
             <thead className="bg-muted border-b border-border">
               <tr>
-                <th scope="col" className="text-left py-4 px-6">Curso</th>
-                <th scope="col" className="text-left py-4 px-6">Estudiantes</th>
-                <th scope="col" className="text-left py-4 px-6">Atención observable</th>
-                <th scope="col" className="text-left py-4 px-6">Progreso</th>
-                <th scope="col" className="text-left py-4 px-6">Calificación</th>
+                <th className="text-left py-4 px-6">Curso</th>
+                <th className="text-left py-4 px-6">Estudiantes</th>
+                <th className="text-left py-4 px-6">Atención prom.</th>
+                <th className="text-left py-4 px-6">Progreso</th>
+                <th className="text-left py-4 px-6">Calificacion</th>
               </tr>
             </thead>
             <tbody>
               {courseStats.map((stat, index) => (
                 <tr key={index} className="border-b border-border hover:bg-muted">
-                  <th scope="row" className="py-4 px-6 text-left font-normal">{stat.course}</th>
-                  <td className="py-4 px-6">{stat.students}</td>
-                  <td className="py-4 px-6">{formatAttention(stat.avgAttention)}</td>
+                  <td className="py-4 px-6">{stat.course}</td>
+                  <td className="py-4 px-6">
+                    <div className="flex items-center gap-2">
+                      <Users className="w-4 h-4 text-muted-foreground" />
+                      {stat.students}
+                    </div>
+                  </td>
+                  <td className="py-4 px-6">
+                    <div className="flex items-center gap-2">
+                      <Eye className="w-4 h-4 text-muted-foreground" />
+                      <span
+                        className={`px-3 py-1 rounded-full text-sm ${
+                          stat.avgAttention >= 80
+                            ? "bg-success/10 text-success"
+                            : "bg-warning/10 text-warning"
+                        }`}
+                      >
+                        {stat.avgAttention}%
+                      </span>
+                    </div>
+                  </td>
                   <td className="py-4 px-6">{stat.completion}%</td>
-                  <td className="py-4 px-6">{stat.avgGrade || "Sin evaluaciones"}</td>
+                  <td className="py-4 px-6">
+                    <span className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm">
+                      {stat.avgGrade || "—"}
+                    </span>
+                  </td>
                 </tr>
               ))}
               {!courseStats.length && !loading && (
@@ -267,98 +308,66 @@ export function EstadisticasProfesor() {
 
       <div className="grid lg:grid-cols-2 gap-6 mb-8">
         <div className="bg-card rounded-xl p-6 shadow-sm">
-          <h3 className="text-xl mb-2">Tendencia semanal del indicador de atención</h3>
-          {attentionTrend.length ? (
-            <>
-              <div aria-hidden="true">
-                <ResponsiveContainer width="100%" height={250}>
-                  <LineChart data={attentionTrend}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                    <XAxis dataKey="week" stroke="var(--muted-foreground)" />
-                    <YAxis stroke="var(--muted-foreground)" />
-                    <Tooltip />
-                    <Line type="monotone" dataKey="attention" stroke="var(--primary)" strokeWidth={2} />
-                  </LineChart>
-                </ResponsiveContainer>
-              </div>
-              <ul className="sr-only">
-                {attentionTrend.map((point) => (
-                  <li key={point.week}>Semana {point.week}: {point.attention}%</li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">Aún no hay sesiones con señal observable para graficar la tendencia.</p>
+          <h3 className="text-xl mb-6">Tendencia semanal de atención</h3>
+          <ResponsiveContainer width="100%" height={250}>
+            <LineChart data={attentionTrend}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="week" stroke="var(--muted-foreground)" />
+              <YAxis stroke="var(--muted-foreground)" />
+              <Tooltip />
+              <Line type="monotone" dataKey="attention" stroke="var(--primary)" strokeWidth={2} />
+            </LineChart>
+          </ResponsiveContainer>
+          {!attentionTrend.length && (
+            <p className="text-sm text-muted-foreground mt-4">Aún no hay sesiones para graficar tendencia.</p>
           )}
         </div>
 
         <div className="bg-card rounded-xl p-6 shadow-sm">
-          <h3 className="text-xl mb-2">Distribución del indicador por estudiante</h3>
-          {attentionDistribution.some((item) => item.value > 0) ? (
-            <>
-              <div aria-hidden="true">
-                <ResponsiveContainer width="100%" height={200}>
-                  <PieChart>
-                    <Pie
-                      data={attentionDistribution}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={60}
-                      outerRadius={80}
-                      paddingAngle={5}
-                      dataKey="value"
-                      label
-                    >
-                      {attentionDistribution.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-              </div>
-              <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-4">
-                {attentionDistribution.map((item, index) => (
-                  <li key={index} className="flex items-center gap-2 text-sm">
-                    <span className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index] }} aria-hidden="true" />
-                    <span className="text-muted-foreground">
-                      {item.name}: {item.value} {item.value === 1 ? "estudiante" : "estudiantes"}
-                    </span>
-                  </li>
+          <h3 className="text-xl mb-6">Distribución de estudiantes</h3>
+          <ResponsiveContainer width="100%" height={200}>
+            <PieChart>
+              <Pie
+                data={attentionDistribution}
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={80}
+                paddingAngle={5}
+                dataKey="value"
+                label
+              >
+                {attentionDistribution.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                 ))}
-              </ul>
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Sin estudiantes con evidencia observable suficiente para mostrar una distribución.
-            </p>
-          )}
+              </Pie>
+              <Tooltip />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="grid grid-cols-2 gap-2 mt-4">
+            {attentionDistribution.map((item, index) => (
+              <div key={index} className="flex items-center gap-2 text-sm">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index] }} />
+                <span className="text-muted-foreground">{item.name}</span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
       <div className="bg-card rounded-xl p-6 shadow-sm">
-        <h3 className="text-xl mb-2">Indicador de atención observable por curso</h3>
-        {attentionByCourse.length ? (
-          <>
-            <div aria-hidden="true">
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={attentionByCourse}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-                  <XAxis dataKey="course" stroke="var(--muted-foreground)" />
-                  <YAxis stroke="var(--muted-foreground)" />
-                  <Tooltip />
-                  <Bar dataKey="attention" fill="var(--primary)" radius={[8, 8, 0, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-            <ul className="sr-only">
-              {attentionByCourse.map((item) => (
-                <li key={item.course}>{item.course}: {item.attention}%</li>
-              ))}
-            </ul>
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">Ningún curso tiene todavía evidencia observable suficiente.</p>
+        <h3 className="text-xl mb-6">Atención promedio por curso</h3>
+        <ResponsiveContainer width="100%" height={250}>
+          <BarChart data={attentionByCourse}>
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+            <XAxis dataKey="course" stroke="var(--muted-foreground)" />
+            <YAxis stroke="var(--muted-foreground)" />
+            <Tooltip />
+            <Bar dataKey="attention" fill="var(--primary)" radius={[8, 8, 0, 0]} />
+          </BarChart>
+        </ResponsiveContainer>
+        {!attentionByCourse.length && (
+          <p className="text-sm text-muted-foreground mt-4">No hay cursos para graficar atención.</p>
         )}
       </div>
     </div>

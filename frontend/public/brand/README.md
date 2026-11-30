@@ -35,7 +35,3 @@
 ## Estado
 
 Todos estos recursos son provisionales y reemplazables sin cambiar los nombres públicos de los archivos.
-
-## Créditos de imágenes
-
-- `hero-estudiante-portatil.jpg`: fotografía de Daniel Thomas en Unsplash (https://unsplash.com/es/fotos/mujer-usando-un-portatil-en-el-espacio-de-trabajo-HA-0i0E7sq4), Licencia Unsplash (uso comercial permitido, sin atribución obligatoria). La capa de detección y los indicadores de la portada son ilustrativos.

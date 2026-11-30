@@ -1,5 +1,5 @@
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Upload,
   FileText,
@@ -20,18 +20,7 @@ import { Label } from "../../ui/label";
 import { Textarea } from "../../ui/textarea";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "../../ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../ui/select";
-import { apiFetch, BACKEND_URL } from "../../lib/api";
-import { useModalA11y } from "../../components/shared/useModalA11y";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "../../ui/alert-dialog";
+import { apiFetch } from "../../lib/api";
 import { useAuth } from "../../context/AuthContext";
 import type {
   AiSourceApi,
@@ -124,21 +113,6 @@ const isModuleTestLesson = (title: string) => {
 
 const isFinalExamLesson = (title: string) => (title || "").toLowerCase().includes("examen final");
 
-// Convierte enlaces de YouTube (watch, youtu.be, shorts) al formato embebible.
-const toYoutubeEmbed = (url: string) => {
-  try {
-    const parsed = new URL(url);
-    if (parsed.hostname.includes("youtu.be")) return `https://www.youtube.com/embed/${parsed.pathname.slice(1)}`;
-    if (parsed.pathname.startsWith("/embed/")) return url;
-    if (parsed.pathname.startsWith("/shorts/")) return `https://www.youtube.com/embed/${parsed.pathname.split("/")[2]}`;
-    const id = parsed.searchParams.get("v");
-    if (id) return `https://www.youtube.com/embed/${id}`;
-  } catch {
-    // URL inválida: se devuelve tal cual.
-  }
-  return url;
-};
-
 export function MaterialesSection() {
   const { token } = useAuth();
   const [showMaterialModal, setShowMaterialModal] = useState(false);
@@ -147,11 +121,6 @@ export function MaterialesSection() {
   const [manageCourseId, setManageCourseId] = useState("");
   const [youtubePreview, setYoutubePreview] = useState("");
   const [status, setStatus] = useState("");
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [pendingDelete, setPendingDelete] = useState<
-    { kind: "course"; id: number; title: string } | { kind: "material"; id: number; title: string } | null
-  >(null);
-  const materialDialogRef = useRef<HTMLDivElement>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiQuestions, setAiQuestions] = useState<QuizQuestion[]>([]);
   const [aiSourcesOpen, setAiSourcesOpen] = useState(false);
@@ -705,30 +674,6 @@ export function MaterialesSection() {
     }
   };
 
-  useModalA11y(materialDialogRef, { active: showMaterialModal, onEscape: () => setShowMaterialModal(false) });
-
-  const openMaterial = async (id: number, url: string | undefined, title: string) => {
-    if (url) {
-      window.open(url, "_blank", "noopener,noreferrer");
-      return;
-    }
-    if (!token) return;
-    try {
-      const response = await fetch(`${BACKEND_URL}/api/course-materials/${id}/download/`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (!response.ok) throw new Error("download_failed");
-      const blobUrl = URL.createObjectURL(await response.blob());
-      const anchor = document.createElement("a");
-      anchor.href = blobUrl;
-      anchor.download = `${title || "material"}.pdf`;
-      anchor.click();
-      URL.revokeObjectURL(blobUrl);
-    } catch {
-      setStatus("No se pudo descargar el material.");
-    }
-  };
-
   const handleDelete = async (id: number) => {
     if (!token) return;
     try {
@@ -750,7 +695,7 @@ export function MaterialesSection() {
       await refreshData();
     } catch (err) {
       console.error(err);
-      setStatus(err instanceof Error && err.message ? `No se pudo eliminar el curso: ${err.message}` : "No se pudo eliminar el curso.");
+      setStatus("Error eliminando curso");
     }
   };
 
@@ -987,12 +932,14 @@ export function MaterialesSection() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-          {status}
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-semibold text-foreground">Materiales</h3>
+          <p className="text-sm text-muted-foreground">Crea cursos, organiza módulos y sube recursos.</p>
+          {status && <p className="text-xs text-muted-foreground mt-1">{status}</p>}
+        </div>
         <Button onClick={openNewMaterial}>
-          <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
+          <Plus className="w-4 h-4 mr-2" />
           Nuevo material
         </Button>
       </div>
@@ -1009,11 +956,11 @@ export function MaterialesSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-          <Input aria-label="Título del curso" placeholder="Título del curso" value={newCourseTitle} onChange={(e) => setNewCourseTitle(e.target.value)} />
-          <Input aria-label="Descripción" placeholder="Descripción" value={newCourseDesc} onChange={(e) => setNewCourseDesc(e.target.value)} />
-          <Input aria-label="Campo (Informática, Economía, etc.)" placeholder="Campo (Informática, Economía, etc.)" value={newCourseField} onChange={(e) => setNewCourseField(e.target.value)} />
+          <Input placeholder="Título del curso" value={newCourseTitle} onChange={(e) => setNewCourseTitle(e.target.value)} />
+          <Input placeholder="Descripción" value={newCourseDesc} onChange={(e) => setNewCourseDesc(e.target.value)} />
+          <Input placeholder="Campo (Informática, Economía, etc.)" value={newCourseField} onChange={(e) => setNewCourseField(e.target.value)} />
           <Select value={newCourseLevel} onValueChange={(v) => setNewCourseLevel(v)}>
-            <SelectTrigger aria-label="Nivel del curso">
+            <SelectTrigger>
               <SelectValue placeholder="Nivel" />
             </SelectTrigger>
             <SelectContent>
@@ -1025,7 +972,7 @@ export function MaterialesSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <Input aria-label="URL miniatura (opcional)" placeholder="URL miniatura (opcional)" value={newCourseThumb} onChange={(e) => setNewCourseThumb(e.target.value)} />
+          <Input placeholder="URL miniatura (opcional)" value={newCourseThumb} onChange={(e) => setNewCourseThumb(e.target.value)} />
           <div className="rounded-lg border border-border p-3 bg-muted text-sm">
             <p className="text-xs text-muted-foreground mb-1">Resumen</p>
             <p className="font-semibold text-foreground">{newCourseTitle || "Sin título"}</p>
@@ -1040,7 +987,7 @@ export function MaterialesSection() {
           <div className="flex items-center justify-between">
             <h4 className="text-sm font-semibold text-foreground">Módulos</h4>
             <Button variant="outline" size="sm" onClick={addModuleDraft}>
-              <Plus className="w-4 h-4 mr-1" aria-hidden="true" /> Agregar módulo
+              <Plus className="w-4 h-4 mr-1" /> Agregar módulo
             </Button>
           </div>
           <div className="space-y-2">
@@ -1050,31 +997,31 @@ export function MaterialesSection() {
                 className="border border-border rounded-lg p-3 bg-muted flex flex-col md:flex-row md:items-center gap-3"
               >
                 <div className="flex-1 space-y-2">
-                  <Input aria-label={`Nombre del módulo ${idx + 1}`} value={m.name} onChange={(e) => updateModuleDraft(m.id, "name", e.target.value)} placeholder={`Módulo ${idx + 1}`} />
+                  <Input value={m.name} onChange={(e) => updateModuleDraft(m.id, "name", e.target.value)} placeholder={`Módulo ${idx + 1}`} />
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-sm">
                     <div className="flex items-center gap-2">
                       <Label className="text-xs text-muted-foreground">Lecciones</Label>
-                      <Input aria-label="Lecciones" type="number" min={0} value={m.lessons} onChange={(e) => updateModuleDraft(m.id, "lessons", Number(e.target.value))} />
+                      <Input type="number" min={0} value={m.lessons} onChange={(e) => updateModuleDraft(m.id, "lessons", Number(e.target.value))} />
                     </div>
                     <div className="flex items-center gap-2">
                       <Label className="text-xs text-muted-foreground">Pruebas por módulo</Label>
-                      <Input aria-label="Pruebas por módulo" type="number" min={0} value={m.tests} onChange={(e) => updateModuleDraft(m.id, "tests", Number(e.target.value))} />
+                      <Input type="number" min={0} value={m.tests} onChange={(e) => updateModuleDraft(m.id, "tests", Number(e.target.value))} />
                     </div>
                     <div className="flex items-center gap-2">
                       <Label className="text-xs text-muted-foreground">Duración (min)</Label>
-                      <Input aria-label="Duración (min)" type="number" min={0} value={m.durationMinutes} onChange={(e) => updateModuleDraft(m.id, "durationMinutes", Number(e.target.value))} />
+                      <Input type="number" min={0} value={m.durationMinutes} onChange={(e) => updateModuleDraft(m.id, "durationMinutes", Number(e.target.value))} />
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Button variant="outline" size="icon" aria-label="Mover módulo arriba" onClick={() => moveModuleDraft(m.id, "up")} disabled={idx === 0}>
-                    <ArrowUp className="w-4 h-4" aria-hidden="true" />
+                    <ArrowUp className="w-4 h-4" />
                   </Button>
                   <Button variant="outline" size="icon" aria-label="Mover módulo abajo" onClick={() => moveModuleDraft(m.id, "down")} disabled={idx === modulesDraft.length - 1}>
-                    <ArrowDown className="w-4 h-4" aria-hidden="true" />
+                    <ArrowDown className="w-4 h-4" />
                   </Button>
-                  <Button variant="ghost" size="icon" aria-label={`Quitar módulo ${idx + 1} del borrador`} onClick={() => removeModuleDraft(m.id)} disabled={modulesDraft.length <= 1}>
-                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                  <Button variant="ghost" size="icon" onClick={() => removeModuleDraft(m.id)} disabled={modulesDraft.length <= 1}>
+                    <Trash2 className="w-4 h-4" />
                   </Button>
                 </div>
               </div>
@@ -1123,11 +1070,10 @@ export function MaterialesSection() {
           <div className="flex items-end gap-2">
             <Button
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              disabled={!manageCourseId}
               onClick={() => {
                 if (!manageCourseId) return;
-                const title = courses.find((course) => String(course.id) === String(manageCourseId))?.title || "seleccionado";
-                setPendingDelete({ kind: "course", id: Number(manageCourseId), title });
+                if (!window.confirm("¿Seguro que deseas eliminar este curso?")) return;
+                handleDeleteCourse(Number(manageCourseId));
               }}
             >
               Eliminar curso
@@ -1164,7 +1110,6 @@ export function MaterialesSection() {
                 <div className="flex flex-col md:flex-row md:items-center gap-3">
                   <div className="flex-1 space-y-2">
                     <Input
-                      aria-label={`Título del módulo ${idx + 1}`}
                       value={module.title}
                       onChange={(e) =>
                         setCourseModules((prev) =>
@@ -1175,7 +1120,7 @@ export function MaterialesSection() {
                     <div className="flex flex-wrap gap-3 text-xs text-muted-foreground">
                       <div className="flex items-center gap-2">
                       <Label className="text-xs text-muted-foreground">Duración (min)</Label>
-                      <Input aria-label="Duración (min)"
+                      <Input
                         type="number"
                         min={0}
                         value={module.durationMinutes}
@@ -1190,7 +1135,7 @@ export function MaterialesSection() {
                       </div>
                       <div className="flex items-center gap-2">
                         <Label className="text-xs text-muted-foreground">Pruebas del módulo</Label>
-                        <Input aria-label="Pruebas del módulo"
+                        <Input
                           type="number"
                           min={0}
                           value={moduleTestDrafts[module.id] ?? 0}
@@ -1213,7 +1158,7 @@ export function MaterialesSection() {
                   </div>
                   <div className="flex items-center gap-2">
                     <Button variant="outline" size="icon" aria-label="Mover módulo arriba" onClick={() => moveModule(module.id, "up")} disabled={idx === 0}>
-                      <ArrowUp className="w-4 h-4" aria-hidden="true" />
+                      <ArrowUp className="w-4 h-4" />
                     </Button>
                     <Button
                       variant="outline"
@@ -1222,7 +1167,7 @@ export function MaterialesSection() {
                       onClick={() => moveModule(module.id, "down")}
                       disabled={idx === courseModules.filter((m) => String(m.courseId) === manageCourseId).length - 1}
                     >
-                      <ArrowDown className="w-4 h-4" aria-hidden="true" />
+                      <ArrowDown className="w-4 h-4" />
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => saveModule(module)}>
                       Guardar
@@ -1240,7 +1185,6 @@ export function MaterialesSection() {
                     .map((lesson, lessonIdx) => (
                       <div key={lesson.id} className="flex flex-col md:flex-row md:items-center gap-2">
                         <Input
-                          aria-label={`Título de la lección ${lessonIdx + 1}`}
                           value={lesson.title}
                           onChange={(e) =>
                             setCourseLessons((prev) =>
@@ -1256,7 +1200,7 @@ export function MaterialesSection() {
                             onClick={() => moveLesson(lesson.id, "up")}
                             disabled={lessonIdx === 0}
                           >
-                            <ArrowUp className="w-4 h-4" aria-hidden="true" />
+                            <ArrowUp className="w-4 h-4" />
                           </Button>
                           <Button
                             variant="outline"
@@ -1268,7 +1212,7 @@ export function MaterialesSection() {
                               courseLessons.filter((l) => l.moduleId === module.id).length - 1
                             }
                           >
-                            <ArrowDown className="w-4 h-4" aria-hidden="true" />
+                            <ArrowDown className="w-4 h-4" />
                           </Button>
                           <Button variant="outline" size="sm" onClick={() => saveLesson(lesson)}>
                             Guardar
@@ -1285,7 +1229,7 @@ export function MaterialesSection() {
         <div className="space-y-2">
           <Label>Curso</Label>
           <Select value={selectedCourseId} onValueChange={(value) => setSelectedCourseId(value)}>
-            <SelectTrigger aria-label="Curso">
+            <SelectTrigger>
               <SelectValue placeholder="Curso" />
             </SelectTrigger>
             <SelectContent>
@@ -1302,7 +1246,7 @@ export function MaterialesSection() {
         <div className="space-y-2">
           <Label>Tipo</Label>
           <Select value={selectedType} onValueChange={(value) => setSelectedType(value as MaterialType | "all")}>
-            <SelectTrigger aria-label="Tipo">
+            <SelectTrigger>
               <SelectValue placeholder="Tipo" />
             </SelectTrigger>
             <SelectContent>
@@ -1327,7 +1271,7 @@ export function MaterialesSection() {
           <div className="space-y-2">
             <Label>Curso</Label>
             <Select value={aiTargetCourseId} onValueChange={(v) => setAiTargetCourseId(v)}>
-              <SelectTrigger aria-label="Curso">
+              <SelectTrigger>
                 <SelectValue placeholder="Curso" />
               </SelectTrigger>
               <SelectContent>
@@ -1343,7 +1287,7 @@ export function MaterialesSection() {
           <div className="space-y-2">
             <Label>Dificultad</Label>
             <Select value={aiDifficulty} onValueChange={(v) => setAiDifficulty(v)}>
-              <SelectTrigger aria-label="Dificultad">
+              <SelectTrigger>
                 <SelectValue placeholder="Dificultad" />
               </SelectTrigger>
               <SelectContent>
@@ -1355,11 +1299,11 @@ export function MaterialesSection() {
           </div>
           <div className="space-y-2">
             <Label>Número de preguntas (máx. 20)</Label>
-            <Input aria-label="Número de preguntas (máx. 20)" type="number" min={1} max={20} value={aiNumQuestions} onChange={(e) => setAiNumQuestions(Number(e.target.value))} />
+            <Input type="number" min={1} max={20} value={aiNumQuestions} onChange={(e) => setAiNumQuestions(Number(e.target.value))} />
           </div>
           <div className="space-y-2">
             <Label>Contexto / notas</Label>
-            <Textarea aria-label="Contexto / notas" value={aiContext} onChange={(e) => setAiContext(e.target.value)} placeholder="Resumen del contenido, objetivos, temas clave..." rows={3} />
+            <Textarea value={aiContext} onChange={(e) => setAiContext(e.target.value)} placeholder="Resumen del contenido, objetivos, temas clave..." rows={3} />
           </div>
         </div>
 
@@ -1367,7 +1311,7 @@ export function MaterialesSection() {
           <div className="space-y-2">
             <Label>Módulo destino</Label>
             <Select value={aiTargetModuleId} onValueChange={(v) => setAiTargetModuleId(v)}>
-              <SelectTrigger aria-label="Módulo destino">
+              <SelectTrigger>
                 <SelectValue placeholder="Módulo" />
               </SelectTrigger>
               <SelectContent>
@@ -1382,7 +1326,7 @@ export function MaterialesSection() {
           <div className="space-y-2">
             <Label>Prueba destino</Label>
             <Select value={aiTargetTestId} onValueChange={(v) => setAiTargetTestId(v)}>
-              <SelectTrigger aria-label="Prueba destino">
+              <SelectTrigger>
                 <SelectValue placeholder="Prueba" />
               </SelectTrigger>
               <SelectContent>
@@ -1397,9 +1341,8 @@ export function MaterialesSection() {
           <div className="flex items-end">
             <Button
               onClick={async () => {
-                setAiError(null);
                 if (!token) {
-                  setAiError("Inicia sesión para usar la generación asistida.");
+                  alert("Inicia sesión para usar IA.");
                   return;
                 }
                 try {
@@ -1422,7 +1365,7 @@ export function MaterialesSection() {
                   setAiQuestions(res.questions || []);
                   setAiSources(res.sources || []);
                 } catch (err: unknown) {
-                  setAiError(err instanceof Error ? err.message : "No se pudo generar el borrador de prueba.");
+                  alert(err instanceof Error ? err.message : "Error generando prueba");
                 } finally {
                   setAiLoading(false);
                 }
@@ -1430,14 +1373,9 @@ export function MaterialesSection() {
               disabled={aiLoading}
               className="w-full"
             >
-              {aiLoading ? "Generando…" : "Generar borrador con IA"}
+              {aiLoading ? "Generando..." : "Generar borrador con IA"}
             </Button>
           </div>
-          {aiError && (
-            <p role="alert" className="text-sm text-destructive md:col-span-2">
-              {aiError}
-            </p>
-          )}
         </div>
 
         {aiQuestions.length > 0 && (
@@ -1577,36 +1515,17 @@ export function MaterialesSection() {
           <div key={material.id} className="bg-card rounded-2xl border border-border shadow-sm p-4 flex flex-col gap-3 transition transform hover:-translate-y-1 hover:shadow-lg">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                {material.materialType === "pdf" && <FileText className="w-4 h-4 text-secondary" aria-hidden="true" />}
-                {material.materialType === "video" && <Video className="w-4 h-4 text-primary" aria-hidden="true" />}
-                {material.materialType === "test" && <ClipboardList className="w-4 h-4 text-success" aria-hidden="true" />}
-                <p className="text-sm font-semibold text-foreground">
-                  <span className="sr-only">
-                    {material.materialType === "pdf" ? "Lectura PDF: " : material.materialType === "video" ? "Video: " : "Evaluación: "}
-                  </span>
-                  {material.title}
-                </p>
+                {material.materialType === "pdf" && <FileText className="w-4 h-4 text-secondary" />}
+                {material.materialType === "video" && <Video className="w-4 h-4 text-primary" />}
+                {material.materialType === "test" && <ClipboardList className="w-4 h-4 text-success" />}
+                <p className="text-sm font-semibold text-foreground">{material.title}</p>
               </div>
               <div className="flex gap-2">
-                {(material.url || material.materialType === "pdf") && (
-                  <button
-                    type="button"
-                    className="p-1 rounded-full hover:bg-muted"
-                    title="Descargar / abrir"
-                    aria-label={`Descargar o abrir ${material.title}`}
-                    onClick={() => void openMaterial(material.id, material.url, material.title)}
-                  >
-                    <Download className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  className="p-1 rounded-full hover:bg-muted"
-                  title="Eliminar"
-                  aria-label={`Eliminar ${material.title}`}
-                  onClick={() => setPendingDelete({ kind: "material", id: material.id, title: material.title })}
-                >
-                  <Trash2 className="w-4 h-4 text-muted-foreground" aria-hidden="true" />
+                <button className="p-1 rounded-full hover:bg-muted" title="Descargar / abrir" onClick={() => window.open(material.url || "#", "_blank")}>
+                  <Download className="w-4 h-4 text-muted-foreground" />
+                </button>
+                <button className="p-1 rounded-full hover:bg-muted" title="Eliminar" onClick={() => handleDelete(material.id)}>
+                  <Trash2 className="w-4 h-4 text-muted-foreground" />
                 </button>
               </div>
             </div>
@@ -1614,12 +1533,12 @@ export function MaterialesSection() {
             <p className="text-xs text-muted-foreground">{material.moduleTitle} - {material.lessonTitle}</p>
             <div className="flex items-center justify-between text-xs text-muted-foreground">
               <span>{material.createdAt ? new Date(material.createdAt).toLocaleDateString() : ""}</span>
-              <Button variant="outline" size="sm" onClick={() => openEditMaterial(material)} aria-label={`Editar ${material.title}`}>Editar</Button>
+              <Button variant="outline" size="sm" onClick={() => openEditMaterial(material)}>Editar</Button>
             </div>
             {material.materialType === "video" && material.url && (
               <div className="rounded-lg overflow-hidden border border-border">
                 <iframe
-                  src={toYoutubeEmbed(material.url)}
+                  src={material.url.replace("watchv=", "embed/")}
                   className="w-full h-40"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -1631,22 +1550,16 @@ export function MaterialesSection() {
         ))}
       </div>
       {showMaterialModal && (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-aten-bg-dark/50 p-4">
-          <div
-            ref={materialDialogRef}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="material-dialog-title"
-            className="bg-card rounded-2xl shadow-2xl p-6 w-full max-w-xl max-h-[90vh] overflow-y-auto space-y-5 border border-border"
-          >
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-aten-bg-dark/50">
+          <div className="bg-card rounded-2xl shadow-2xl p-6 w-full max-w-xl max-h-[90vh] overflow-y-auto space-y-5 border border-border">
             <div className="flex items-center justify-between">
               <div>
-                <h3 id="material-dialog-title" className="text-lg font-semibold text-foreground">
+                <h3 className="text-lg font-semibold text-foreground">
                   {editingMaterial ? "Editar material" : "Nuevo material"}
                 </h3>
                 <p className="text-sm text-muted-foreground">Sube un PDF, video de YouTube o un test.</p>
               </div>
-              <Button type="button" variant="ghost" aria-label="Cerrar formulario de material" onClick={() => setShowMaterialModal(false)}>
+              <Button variant="ghost" aria-label="Cerrar modal" onClick={() => setShowMaterialModal(false)}>
                 Cerrar
               </Button>
             </div>
@@ -1654,17 +1567,17 @@ export function MaterialesSection() {
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div className="space-y-2">
                 <Label>Título</Label>
-                <Input aria-label="Título" value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} required />
+                <Input value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} required />
               </div>
               <div className="space-y-2">
                 <Label>Descripción</Label>
-                <Textarea aria-label="Descripción" value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Detalles del material" />
+                <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Detalles del material" />
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label>Curso</Label>
                   <Select value={formData.courseId} onValueChange={(value) => setFormData({ ...formData, courseId: value })}>
-                    <SelectTrigger aria-label="Curso">
+                    <SelectTrigger>
                       <SelectValue placeholder="Seleccionar curso" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1706,7 +1619,7 @@ export function MaterialesSection() {
                 <div className="space-y-2">
                   <Label>Módulo</Label>
                   <Select value={formData.moduleId} onValueChange={(value) => setFormData({ ...formData, moduleId: value })}>
-                    <SelectTrigger aria-label="Módulo">
+                    <SelectTrigger>
                       <SelectValue placeholder="Seleccionar módulo" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1721,7 +1634,7 @@ export function MaterialesSection() {
                 <div className="space-y-2">
                   <Label>Lección</Label>
                   <Select value={formData.lessonId} onValueChange={(value) => setFormData({ ...formData, lessonId: value })}>
-                    <SelectTrigger aria-label="Lección">
+                    <SelectTrigger>
                       <SelectValue placeholder="Seleccionar lección" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1738,7 +1651,7 @@ export function MaterialesSection() {
               {formData.type !== "test" && (
                 <div className="space-y-2">
                   <Label>URL / recurso</Label>
-                  <Input aria-label="URL / recurso"
+                  <Input
                     value={formData.url}
                     onChange={(e) =>
                       formData.type === "video"
@@ -1754,7 +1667,7 @@ export function MaterialesSection() {
               {formData.type === "pdf" && (
                 <div className="space-y-2">
                   <Label>Archivo PDF (local)</Label>
-                  <Input aria-label="Archivo PDF (local)"
+                  <Input
                     type="file"
                     accept="application/pdf"
                     onChange={(e) => {
@@ -1790,12 +1703,11 @@ export function MaterialesSection() {
                     </Button>
                   </div>
                   <Input
-                    aria-label="Archivo JSON de la prueba"
                     type="file"
                     accept="application/json,.json"
                     onChange={(event) => handleQuizImport(event.target.files?.[0] || null)}
                   />
-                  {quizImportError && <p role="alert" className="text-sm text-destructive">{quizImportError}</p>}
+                  {quizImportError && <p className="text-sm text-destructive">{quizImportError}</p>}
                   {quizImport?.questions?.length ? (
                     <div className="rounded-lg border border-primary/20 bg-card p-3 text-sm">
                       <p className="font-semibold text-foreground">
@@ -1838,7 +1750,7 @@ export function MaterialesSection() {
                   Cancelar
                 </Button>
                 <Button type="submit">
-                  <Upload className="w-4 h-4 mr-2" aria-hidden="true" />
+                  <Upload className="w-4 h-4 mr-2" />
                   Guardar
                 </Button>
               </div>
@@ -1846,35 +1758,6 @@ export function MaterialesSection() {
           </div>
         </div>
       )}
-
-      <AlertDialog open={pendingDelete !== null} onOpenChange={(open) => { if (!open) setPendingDelete(null); }}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {pendingDelete?.kind === "course" ? "Eliminar curso" : "Eliminar material"}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {pendingDelete?.kind === "course"
-                ? `Se eliminará el curso "${pendingDelete?.title}" con sus módulos, lecciones y materiales. Esta acción no se puede deshacer. Si solo quieres ocultarlo, desactívalo desde Inicio.`
-                : `Se eliminará el material "${pendingDelete?.title}". Esta acción no se puede deshacer.`}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                const target = pendingDelete;
-                setPendingDelete(null);
-                if (!target) return;
-                if (target.kind === "course") void handleDeleteCourse(target.id);
-                else void handleDelete(target.id);
-              }}
-            >
-              Eliminar
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

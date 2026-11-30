@@ -44,8 +44,7 @@ export function PdfCanvasViewer({ data, title }: PdfCanvasViewerProps) {
           canvas.width = Math.ceil(viewport.width);
           canvas.height = Math.ceil(viewport.height);
           canvas.className = "mx-auto block h-auto w-full max-w-4xl bg-card shadow-sm";
-          canvas.setAttribute("role", "img");
-          canvas.setAttribute("aria-label", `${title}, página ${pageNumber} de ${document.numPages}`);
+          canvas.setAttribute("aria-label", `${title}, página ${pageNumber}`);
           container.appendChild(canvas);
 
           await page.render({ canvas, canvasContext: context, viewport }).promise;
@@ -53,10 +52,8 @@ export function PdfCanvasViewer({ data, title }: PdfCanvasViewerProps) {
 
         if (!cancelled) setStatus("ready");
       } catch (error) {
-        // Al cambiar de lección se destruye el worker: no es un error para el usuario.
-        if (cancelled) return;
         console.error("No se pudo renderizar el PDF", error);
-        setStatus("error");
+        if (!cancelled) setStatus("error");
       }
     };
 
@@ -71,17 +68,11 @@ export function PdfCanvasViewer({ data, title }: PdfCanvasViewerProps) {
   return (
     <div className="min-h-[600px] bg-muted p-3 sm:p-5">
       {status === "loading" && (
-        <p role="status" className="py-8 text-center text-sm text-muted-foreground">Preparando lectura…</p>
+        <p className="py-8 text-center text-sm text-muted-foreground">Preparando lectura…</p>
       )}
       {status === "error" && (
-        <p role="alert" className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-foreground">
-          No se pudo mostrar la lectura. Puedes abrirla con el botón &quot;Descargar PDF&quot;.
-        </p>
-      )}
-      {status === "ready" && (
-        <p className="sr-only">
-          La lectura se muestra como imagen de cada página. Si usas lector de pantalla, descarga el PDF para acceder al
-          texto.
+        <p className="rounded-lg border border-warning/30 bg-warning/10 p-4 text-sm text-foreground">
+          No se pudo mostrar la lectura. Puedes abrirla con el botón Descargar.
         </p>
       )}
       <div ref={containerRef} className="space-y-4" />

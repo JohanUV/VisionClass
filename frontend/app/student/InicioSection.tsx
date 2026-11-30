@@ -109,16 +109,13 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
           return {
             id: course.id,
             title: course.title || "Curso",
-            instructor:
-              `${course.owner?.first_name || ""} ${course.owner?.last_name || ""}`.trim() ||
-              course.owner?.username ||
-              "Docente",
+            instructor: course.owner.username || "Docente",
             progress,
             totalLessons,
             completedLessons,
             nextLesson,
-            image: meta.thumbnail || "/brand/course-placeholder.svg",
-            category: course.category || "General",
+            image: meta.thumbnail || "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800",
+            category: "Programación",
           } as EnrolledCourse;
         });
         setCourses(mapped);
@@ -156,38 +153,32 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 space-y-6">
       <header className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-foreground">Bienvenido de nuevo</h1>
+            <h2 className="text-2xl font-semibold text-foreground">Bienvenido de nuevo</h2>
             <p className="text-sm text-muted-foreground">Continúa con tu aprendizaje donde lo dejaste.</p>
           </div>
-          <div className="flex items-center gap-2" role="group" aria-label="Vista de cursos">
+          <div className="flex items-center gap-2">
             <button
-              type="button"
-              aria-label="Ver cursos en cuadrícula"
-              aria-pressed={viewMode === "grid"}
               onClick={() => setViewMode("grid")}
               className={`p-2 rounded-lg transition-colors ${
                 viewMode === "grid" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:bg-border"
               }`}
             >
-              <Grid className="w-5 h-5" aria-hidden="true" />
+              <Grid className="w-5 h-5" />
             </button>
             <button
-              type="button"
-              aria-label="Ver cursos en lista"
-              aria-pressed={viewMode === "list"}
               onClick={() => setViewMode("list")}
               className={`p-2 rounded-lg transition-colors ${
                 viewMode === "list" ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground hover:bg-border"
               }`}
             >
-              <List className="w-5 h-5" aria-hidden="true" />
+              <List className="w-5 h-5" />
             </button>
           </div>
         </div>
 
-        <section aria-label="Resumen de avance" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
             <div>
               <p className="text-xs text-muted-foreground">Cursos activos</p>
@@ -207,21 +198,27 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
               <CheckCircle2 className="h-5 w-5" />
             </div>
           </div>
-</section>
+          <div className="flex items-center justify-between rounded-2xl border border-border bg-card px-4 py-4 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+            <div>
+              <p className="text-xs text-muted-foreground">Tiempo de estudio</p>
+              <p className="mt-1 text-xl font-semibold text-foreground">No disponible</p>
+              <p className="text-[11px] text-muted-foreground">Esta semana</p>
+            </div>
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <span className="text-sm font-semibold">h</span>
+            </div>
+          </div>
+        </section>
       </header>
 
-      {loading && <p role="status" className="text-sm text-muted-foreground">Cargando cursos…</p>}
-      {error && (
-        <p role="alert" className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
-          {error}
-        </p>
-      )}
+      {loading && <p className="text-sm text-muted-foreground">Cargando cursos…</p>}
+      {error && <p className="text-sm text-destructive">{error}</p>}
 
-      {!hasCourses && !loading && !error && (
+      {!hasCourses && !loading && (
         <div className="rounded-2xl border border-border bg-card py-12 text-center">
           <BookOpen className="mx-auto mb-3 h-12 w-12 text-muted-foreground" />
           <h3 className="text-lg font-semibold text-foreground">Aún no tienes cursos inscritos</h3>
-          <p className="text-sm text-muted-foreground">Explora la pestaña &quot;Cursos&quot; para inscribirte.</p>
+          <p className="text-sm text-muted-foreground">Explora la pestaña de cursos para inscribirte.</p>
         </div>
       )}
 
@@ -233,13 +230,13 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
               className="overflow-hidden rounded-xl bg-card shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
             >
               <div className="relative h-48">
-                <ImageWithFallback src={course.image} alt="" className="w-full h-full object-cover" />
+                <ImageWithFallback src={course.image} alt={course.title} className="w-full h-full object-cover" />
                 <div className="absolute top-3 right-3">
                   <span className="rounded-full bg-card/95 px-3 py-1 text-sm backdrop-blur-sm">{course.category}</span>
                 </div>
               </div>
               <div className="p-6">
-                <h2 className="text-xl mb-2">{course.title}</h2>
+                <h3 className="text-xl mb-2">{course.title}</h3>
                 <p className="mb-4 text-sm text-muted-foreground">{course.instructor}</p>
 
                 <div className="mb-4">
@@ -247,7 +244,7 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
                     <span className="text-muted-foreground">Progreso</span>
                     <span className="text-primary">{course.progress}%</span>
                   </div>
-                  <Progress value={course.progress} aria-label={`Progreso del curso ${course.title}`} />
+                  <Progress value={course.progress} />
                 </div>
 
                 <div className="mb-4 rounded-lg bg-muted p-3">
@@ -257,12 +254,16 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
 
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                    <CheckCircle2 className="w-4 h-4" />
                     {course.completedLessons}/{course.totalLessons} lecciones
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <div className="h-2 w-2 rounded-full bg-success" />
+                    <span className="text-sm text-muted-foreground">Progreso: {course.progress}%</span>
                   </div>
                 </div>
 
-                <Button className="w-full" onClick={() => onCourseSelect(course.id)} aria-label={`Continuar el curso ${course.title}`}>
+                <Button className="w-full" onClick={() => onCourseSelect(course.id)}>
                   Continuar
                 </Button>
                 <Button
@@ -288,14 +289,14 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
               key={course.id}
               className="rounded-xl bg-card p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
             >
-              <div className="flex flex-col gap-6 sm:flex-row">
-                <div className="flex-shrink-0 w-full h-32 sm:w-48 rounded-lg overflow-hidden">
-                  <ImageWithFallback src={course.image} alt="" className="w-full h-full object-cover" />
+              <div className="flex gap-6">
+                <div className="flex-shrink-0 w-48 h-32 rounded-lg overflow-hidden">
+                  <ImageWithFallback src={course.image} alt={course.title} className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-start justify-between mb-3">
                     <div>
-                      <h2 className="text-xl mb-1">{course.title}</h2>
+                      <h3 className="text-xl mb-1">{course.title}</h3>
                       <p className="text-sm text-muted-foreground">{course.instructor}</p>
                     </div>
                     <span className="rounded-full bg-muted px-3 py-1 text-sm">{course.category}</span>
@@ -307,12 +308,16 @@ export function InicioSection({ onCourseSelect }: InicioSectionProps) {
                         <span className="text-muted-foreground">Progreso</span>
                         <span className="text-primary">{course.progress}%</span>
                       </div>
-                      <Progress value={course.progress} aria-label={`Progreso del curso ${course.title}`} />
+                      <Progress value={course.progress} />
                     </div>
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                        <CheckCircle2 className="w-4 h-4" />
                         {course.completedLessons}/{course.totalLessons} lecciones
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <div className="h-2 w-2 rounded-full bg-success" />
+                        <span className="text-sm text-muted-foreground">Progreso: {course.progress}%</span>
                       </div>
                     </div>
                   </div>

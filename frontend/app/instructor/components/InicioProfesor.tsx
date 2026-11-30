@@ -1,8 +1,7 @@
 "use client";
 
-import { EvidenceNotice } from "@/app/components/shared/EvidenceNotice";
 import { useEffect, useMemo, useState } from "react";
-import { Users, BookOpen, Eye, Power } from "lucide-react";
+import { Users, BookOpen, TrendingUp, Eye, Power } from "lucide-react";
 import { Switch } from "../../ui/switch";
 import { ImageWithFallback } from "../../figma/ImageWithFallback";
 import { apiFetch } from "../../lib/api";
@@ -141,7 +140,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
               image:
                 meta.thumbnail ||
                 c.thumbnail ||
-                "/brand/course-placeholder.svg",
+                "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800",
               students: courseEnrollments.length,
               avgAttention: average(attentionValues),
               lessonsCompleted: progressValues.length ? `${average(progressValues)}%` : "Sin progreso",
@@ -246,13 +245,13 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <EvidenceNotice />
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-              <BookOpen className="w-6 h-6 text-primary" aria-hidden="true" />
+              <BookOpen className="w-6 h-6 text-primary" />
             </div>
+            <TrendingUp className="w-5 h-5 text-success" />
           </div>
           <div className="text-2xl mb-1">{courses.length}</div>
           <div className="text-sm text-muted-foreground">Cursos totales</div>
@@ -261,8 +260,9 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-success/10 rounded-lg flex items-center justify-center">
-              <Power className="w-6 h-6 text-success" aria-hidden="true" />
+              <Power className="w-6 h-6 text-success" />
             </div>
+            <TrendingUp className="w-5 h-5 text-success" />
           </div>
           <div className="text-2xl mb-1">{activeCourses}</div>
           <div className="text-sm text-muted-foreground">Cursos activos</div>
@@ -271,8 +271,9 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-              <Users className="w-6 h-6 text-primary" aria-hidden="true" />
+              <Users className="w-6 h-6 text-primary" />
             </div>
+            <TrendingUp className="w-5 h-5 text-success" />
           </div>
           <div className="text-2xl mb-1">{totalStudents}</div>
           <div className="text-sm text-muted-foreground">Estudiantes totales</div>
@@ -281,17 +282,17 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
         <div className="bg-card rounded-xl p-6 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <div className="w-12 h-12 bg-warning/10 rounded-lg flex items-center justify-center">
-              <Eye className="w-6 h-6 text-warning" aria-hidden="true" />
+              <Eye className="w-6 h-6 text-warning" />
             </div>
             <span className="text-sm text-muted-foreground">Promedio</span>
           </div>
           <div className="text-2xl mb-1">{avgAttention === null ? "—" : `${avgAttention}%`}</div>
-          <div className="text-sm text-muted-foreground">Atención observable (indicador)</div>
+          <div className="text-sm text-muted-foreground">Atención General</div>
         </div>
       </div>
 
       <div>
-        <h2 className="text-2xl mb-4">Mis cursos</h2>
+        <h2 className="text-2xl mb-4">Mis Cursos</h2>
         {error && <p role="alert" className="mb-4 rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">{error}</p>}
         {courses.length === 0 && !loading && (
           <div className="bg-card rounded-xl p-6 shadow-sm border text-sm text-muted-foreground">
@@ -306,17 +307,17 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
                 course.is_active ? "border-l-4 border-success" : "opacity-75"
               }`}
             >
-              <div className="flex flex-col gap-6 sm:flex-row">
-                <div className="flex-shrink-0 w-full h-32 sm:w-48 rounded-lg overflow-hidden">
+              <div className="flex gap-6">
+                <div className="flex-shrink-0 w-48 h-32 rounded-lg overflow-hidden">
                   <ImageWithFallback
                     src={course.image}
-                    alt=""
+                    alt={course.title}
                     className="w-full h-full object-cover"
                   />
                 </div>
 
                 <div className="flex-1">
-                  <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
+                  <div className="flex items-start justify-between mb-3">
                     <div>
                       <div className="flex items-center gap-3 mb-2">
                         <h3 className="text-xl">{course.title}</h3>
@@ -331,11 +332,10 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
                       <p className="text-sm text-muted-foreground">{course.category || "Curso"}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-muted-foreground" aria-hidden="true">
-                        Visible para estudiantes
+                      <span className="text-sm text-muted-foreground">
+                        {course.is_active ? "Desactivar" : "Activar"}
                       </span>
                       <Switch
-                        aria-label={`Curso ${course.title} visible para estudiantes`}
                         checked={!!course.is_active}
                         onCheckedChange={() => toggleCourseActive(course.id)}
                       />
@@ -344,7 +344,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-4">
                     <div className="flex items-center gap-2">
-                      <Users className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                      <Users className="w-5 h-5 text-muted-foreground" />
                       <div>
                         <div className="text-sm text-muted-foreground">Estudiantes</div>
                         <div>{course.students ?? "—"}</div>
@@ -352,15 +352,15 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <Eye className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                      <Eye className="w-5 h-5 text-muted-foreground" />
                       <div>
-                        <div className="text-sm text-muted-foreground">Atención observable</div>
+                        <div className="text-sm text-muted-foreground">Atención Prom.</div>
                         <div>{course.avgAttention === null ? "—" : `${course.avgAttention}%`}</div>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <BookOpen className="w-5 h-5 text-muted-foreground" aria-hidden="true" />
+                      <BookOpen className="w-5 h-5 text-muted-foreground" />
                       <div>
                         <div className="text-sm text-muted-foreground">Progreso</div>
                         <div>{course.lessonsCompleted ?? "—"}</div>
@@ -373,25 +373,14 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap gap-2">
+                  <div className="flex gap-2">
                     <button
-                      type="button"
-                      aria-label={`Ver detalles del curso ${course.title}`}
                       className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors text-sm"
-                      onClick={() => {
-                        setSelectedDetails(course);
-                        window.requestAnimationFrame(() => {
-                          const panel = document.getElementById("detalle-curso");
-                          panel?.scrollIntoView({ block: "start" });
-                          panel?.focus({ preventScroll: true });
-                        });
-                      }}
+                      onClick={() => setSelectedDetails(course)}
                     >
-                      Ver detalles
+                      Ver Detalles
                     </button>
                     <button
-                      type="button"
-                      aria-label={`Subir material al curso ${course.title}`}
                       className="px-4 py-2 bg-muted text-foreground rounded-lg hover:bg-muted/80 transition-colors text-sm"
                       onClick={() => {
                         if (typeof window !== "undefined") {
@@ -401,11 +390,9 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
                         goToTab("materiales");
                       }}
                     >
-                      Subir material
+                      Subir Material
                     </button>
                     <button
-                      type="button"
-                      aria-label={`Ver estadísticas del curso ${course.title}`}
                       className="px-4 py-2 bg-muted text-foreground rounded-lg hover:bg-muted/80 transition-colors text-sm"
                       onClick={() => {
                         setSelectedDetails(course);
@@ -423,25 +410,19 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
       </div>
 
       {selectedDetails && (
-        <section
-          id="detalle-curso"
-          tabIndex={-1}
-          aria-labelledby="detalle-curso-titulo"
-          className="bg-card rounded-xl p-6 shadow-lg border border-border scroll-mt-24 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-        >
+        <div className="bg-card rounded-xl p-6 shadow-lg border border-border">
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h3 id="detalle-curso-titulo" className="text-xl font-semibold text-foreground">Detalle: {selectedDetails.title}</h3>
+              <h3 className="text-xl font-semibold text-foreground">{selectedDetails.title}</h3>
               <p className="text-sm text-muted-foreground">
                 Estado: {selectedDetails.is_active ? "Activo" : "Inactivo"} | Estudiantes: {selectedDetails.students ?? "—"}
               </p>
             </div>
             <button
-              type="button"
               className="text-sm text-muted-foreground hover:text-foreground"
               onClick={() => setSelectedDetails(null)}
             >
-              Cerrar detalle
+              Cerrar
             </button>
           </div>
 
@@ -452,7 +433,7 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
               </p>
               <div className="flex gap-4 text-sm text-muted-foreground">
                 <span>
-                  Atención observable: {selectedDetails.avgAttention === null ? "—" : `${selectedDetails.avgAttention}%`}
+                  Atención prom.: {selectedDetails.avgAttention === null ? "—" : `${selectedDetails.avgAttention}%`}
                 </span>
                 <span>Última actualización: {selectedDetails.lastUpdated || "Reciente"}</span>
               </div>
@@ -498,8 +479,8 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
             <div className="space-y-3">
               <div className="rounded-lg overflow-hidden border border-border">
                 <ImageWithFallback
-                  src={selectedDetails.image || "/brand/course-placeholder.svg"}
-                  alt=""
+                  src={selectedDetails.image || "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?w=800"}
+                  alt={selectedDetails.title}
                   className="w-full h-40 object-cover"
                 />
               </div>
@@ -526,38 +507,35 @@ export function InicioProfesor({ onTabChange }: InicioProfesorProps) {
               </div>
             </div>
           </div>
-        </section>
+        </div>
       )}
 
       <div className="bg-primary/10 rounded-xl p-6">
-        <h2 className="mb-4 text-lg font-semibold">Acciones rápidas</h2>
+        <h3 className="mb-4">Acciones Rápidas</h3>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           <button
-            type="button"
             className="bg-card p-4 rounded-lg hover:shadow-md transition-shadow text-left"
             onClick={() => goToTab("materiales")}
           >
-            <BookOpen className="w-8 h-8 text-primary mb-2" aria-hidden="true" />
-            <div className="mb-1">Crear nuevo curso</div>
+            <BookOpen className="w-8 h-8 text-primary mb-2" />
+            <div className="mb-1">Crear Nuevo Curso</div>
             <p className="text-sm text-muted-foreground">Configura un nuevo curso</p>
           </button>
           <button
-            type="button"
             className="bg-card p-4 rounded-lg hover:shadow-md transition-shadow text-left"
             onClick={() => goToTab("estadisticas")}
           >
-            <Users className="w-8 h-8 text-success mb-2" aria-hidden="true" />
-            <div className="mb-1">Calificaciones</div>
-            <p className="text-sm text-muted-foreground">Notas de evaluaciones por curso y módulo</p>
+            <Users className="w-8 h-8 text-success mb-2" />
+            <div className="mb-1">Ver Estudiantes</div>
+            <p className="text-sm text-muted-foreground">Lista de todos los estudiantes</p>
           </button>
           <button
-            type="button"
             className="bg-card p-4 rounded-lg hover:shadow-md transition-shadow text-left"
             onClick={() => goToTab("estadisticas")}
           >
-            <Eye className="w-8 h-8 text-primary mb-2" aria-hidden="true" />
-            <div className="mb-1">Evidencia observable</div>
-            <p className="text-sm text-muted-foreground">Indicadores agregados con cobertura</p>
+            <Eye className="w-8 h-8 text-primary mb-2" />
+            <div className="mb-1">Reportes de Atención</div>
+            <p className="text-sm text-muted-foreground">Análisis detallados</p>
           </button>
         </div>
       </div>

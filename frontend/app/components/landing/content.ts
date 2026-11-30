@@ -9,26 +9,28 @@ export type LandingFooterGroup = {
 };
 
 export const landingNavItems: LandingNavItem[] = [
+  { label: "Prepárate", href: "#preparacion" },
   { label: "Qué hace", href: "#que-hace" },
   { label: "Cómo funciona", href: "#como-funciona" },
   { label: "Privacidad", href: "#privacidad" },
-  { label: "Roles", href: "#roles" },
   { label: "Recursos", href: "#recursos" },
 ];
 
 export const hero = {
-  eyebrow: "Herramienta de observación educativa",
-  title: "Evidencia observable asociada a la orientación hacia la tarea",
+  eyebrow: "Aula virtual para investigación educativa",
+  title: "Cursos en línea que observan, con tu permiso, si tu mirada sigue la clase",
   subtitle:
-    "AtenDynex procesa señales visuales localmente en el navegador y registra evidencia observable autorizada para contextos educativos. Sus resultados son inferencias sujetas a revisión humana, no mediciones directas de estados cognitivos.",
-  primaryCta: "Solicitar evaluación institucional",
-  secondaryCta: "Consultar documentación técnica",
-  primaryHref: "/documentacion",
-  secondaryHref: "/documentacion",
-  microNotes: [
-    "Procesamiento visual local",
-    "Privacidad por diseño",
-    "Sin transmisión de imágenes ni video",
+    "En AtenDynex tomas lecturas, videos y evaluaciones como en cualquier aula virtual. Mientras tanto, tu cámara web registra cada 5 segundos si tu rostro y tu mirada están orientados hacia la pantalla, y cómo cambia eso durante la clase: cuánto se mantiene, cuándo se desvía y cuánto tarda en volver. Es conducta visible, no lo que piensas; por eso la revisan personas. Las imágenes no se guardan ni se envían.",
+  primaryCta: "Ingresar a la plataforma",
+  secondaryCta: "Prepárate para tu sesión",
+  primaryHref: "/login",
+  secondaryHref: "#preparacion",
+  tertiaryCta: "Evaluación institucional y documentación técnica",
+  tertiaryHref: "/documentacion",
+  facts: [
+    { title: "Qué es", text: "Un aula virtual con lecturas, videos y evaluaciones." },
+    { title: "Qué registra", text: "Si tu rostro y tu mirada están hacia la pantalla, cada 5 segundos." },
+    { title: "Para qué", text: "Investigar qué tan estable es esa orientación durante una clase." },
   ],
 } as const;
 
@@ -125,12 +127,34 @@ export const privacy = {
   href: "/privacidad",
 } as const;
 
+export const preparation = {
+  eyebrow: "Antes de tu sesión",
+  title: "Prepárate en 2 minutos para que la calibración funcione a la primera",
+  subtitle:
+    "La calibración ocular compara tu mirada al centro, a la izquierda y a la derecha. Si la luz o la postura cambian, la señal no es estable y tendrás que repetirla.",
+  steps: [
+    { title: "Luz de frente", description: "Siéntate con la luz frente a ti o de lado. Evita ventanas o lámparas detrás de tu cabeza." },
+    { title: "Rostro centrado", description: "Ubica tu cara en el centro de la cámara, a unos 50–70 cm de la pantalla." },
+    { title: "Cámara libre", description: "Cierra Zoom, Meet u otras apps que usen la cámara y acepta el permiso del navegador." },
+    { title: "Navegador recomendado", description: "Usa Chrome o Edge actualizados, en pantalla completa y con buena conexión." },
+    { title: "Solo los ojos", description: "Durante la calibración mantén la cabeza quieta y mueve únicamente los ojos hasta el punto." },
+    { title: "Vuelve al centro", description: "En el paso final mira el punto central igual que al inicio, sin acercarte ni girar." },
+  ],
+  avoidTitle: "Evita",
+  avoid: [
+    "Moverte o acomodarte entre los pasos de la calibración.",
+    "Mirar a los lados girando la cabeza en lugar de los ojos.",
+    "Lentes con reflejo fuerte o una gorra que tape los ojos.",
+  ],
+} as const;
+
 export const roles = {
   eyebrow: "Roles",
-  title: "Diseñado para cada perfil educativo",
+  title: "Qué hace cada rol en la prueba",
   cards: [
     {
       title: "Estudiante",
+      task: "Aceptas el consentimiento, calibras la cámara y sigues las lecturas, videos y la evaluación del curso.",
       bullets: [
         "Accede a cursos, materiales y evaluaciones.",
         "Controla el inicio de la cámara mediante el flujo autorizado.",
@@ -139,6 +163,7 @@ export const roles = {
     },
     {
       title: "Docente",
+      task: "Organizas el curso y programas las ventanas de observación de cada puesto del aula.",
       bullets: [
         "Gestiona cursos, materiales y evaluaciones.",
         "Consulta calificaciones y progreso académico.",
@@ -147,6 +172,7 @@ export const roles = {
     },
     {
       title: "Observador",
+      task: "Miras al estudiante asignado durante 5 segundos y registras lo que ves con una sola selección.",
       bullets: [
         "Registra conducta visible durante ventanas sincronizadas.",
         "Trabaja sin consultar predicciones del modelo.",
@@ -155,6 +181,7 @@ export const roles = {
     },
     {
       title: "Investigador",
+      task: "Revisas resultados agregados y seudonimizados para contrastar el modelo con las anotaciones.",
       bullets: [
         "Consulta evidencia pseudonimizada y autorizada.",
         "Contrasta inferencias con anotaciones humanas.",
@@ -210,16 +237,16 @@ export const docs = {
     { title: "Seguridad de la plataforma", href: "/seguridad", external: false },
     { title: "Términos de uso", href: "/terminos", external: false },
     { title: "Acceso a AtenDynex", href: "/login", external: false },
-    {
-      title: "Repositorio técnico",
-      href: "https://github.com/dannyespe1/VisionClass.git",
-      external: true,
-    },
   ],
 } as const;
 
 export const finalCta = {
-  title: "¿Quieres evaluar AtenDynex en tu institución?",
+  title: "¿Listo para tu sesión?",
+  participantDescription:
+    "Ingresa con la cuenta que te asignó tu docente. Si es tu primera vez, revisa antes la guía de preparación.",
+  participantButton: "Ingresar a la plataforma",
+  participantHref: "/login",
+  institutionalTitle: "¿Quieres evaluar AtenDynex en tu institución?",
   description:
     "Consulta los requisitos técnicos y metodológicos para planificar una evaluación controlada de la herramienta con tu institución o equipo de investigación.",
   button: "Solicitar evaluación institucional",
@@ -238,15 +265,6 @@ export const landingFooter = {
         { label: "Cómo funciona", href: "#como-funciona" },
         { label: "Privacidad", href: "#privacidad" },
         { label: "Requisitos", href: "#requisitos" },
-      ],
-    },
-    {
-      title: "Roles",
-      links: [
-        { label: "Estudiante", href: "#roles" },
-        { label: "Docente", href: "#roles" },
-        { label: "Observador", href: "#roles" },
-        { label: "Investigador", href: "#roles" },
       ],
     },
     {

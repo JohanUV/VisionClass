@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { LoginForm } from "@/app/login/LoginForm";
-import { ImageWithFallback } from "@/app/figma/ImageWithFallback";
-import { Eye, Brain, Shield, ArrowLeft } from "lucide-react";
+import { Eye, Waypoints, Shield, ArrowLeft } from "lucide-react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/app/ui/button";
 import { apiFetch } from "@/app/lib/api";
@@ -53,13 +53,13 @@ export function LoginContent() {
       
       if (!clientId) {
         console.warn("⚠️ NEXT_PUBLIC_GOOGLE_CLIENT_ID no configurado. OAuth deshabilitado.");
-        setOauthError("Google OAuth no configurado. Usa el formulario de login.");
+        setOauthError("El acceso con Google no está configurado en este entorno. Usa tu correo y contraseña.");
         return;
       }
       
       if (!resolvedRedirect) {
         console.error("❌ NEXT_PUBLIC_GOOGLE_REDIRECT_URI no configurado");
-        setOauthError("Configuración de OAuth incompleta.");
+        setOauthError("La configuración del acceso con Google está incompleta.");
         return;
       }
       
@@ -76,7 +76,7 @@ export function LoginContent() {
       setGoogleAuthUrl(authUrl);
     } catch (error) {
       console.error("❌ Error configurando Google OAuth:", error);
-      setOauthError("Error al configurar Google OAuth.");
+      setOauthError("No se pudo preparar el acceso con Google.");
     }
   }, []);
 
@@ -110,14 +110,15 @@ export function LoginContent() {
   }, [oauthLoading, redirectUri, routeByRole, searchParams, setTokenValue]);
 
   return (
-    <div className="min-h-screen flex">
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-8 bg-white">
-        <div className="w-full max-w-md">
+    <div className="min-h-screen flex bg-slate-50 lg:bg-white">
+      <main id="contenido-principal" className="flex-1 flex items-center justify-center p-4 sm:p-8">
+        <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-sm ring-1 ring-slate-200 sm:p-8 lg:p-0 lg:shadow-none lg:ring-0">
           <button
+            type="button"
             onClick={handleBack}
-            className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-6 transition-colors"
+            className="flex items-center gap-2 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 mb-6 transition-colors"
           >
-            <ArrowLeft className="w-5 h-5" />
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             Volver al inicio
           </button>
 
@@ -133,22 +134,23 @@ export function LoginContent() {
               />
             </div>
 
-            <h2 className="text-3xl mb-2">Bienvenido</h2>
-            <p className="text-gray-600">Accede a tu plataforma educativa con procesamiento local de señales visuales</p>
+            <h1 className="text-3xl font-semibold tracking-tight text-slate-900 mb-2">Bienvenido</h1>
+            <p className="text-slate-600">Accede a tu plataforma educativa con procesamiento local de señales visuales.</p>
           </div>
+
+          {searchParams.get("sesion") === "expirada" && (
+            <div role="status" className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              Tu sesión expiró o se cerró. Vuelve a iniciar sesión para continuar.
+            </div>
+          )}
 
           <LoginForm onSuccess={handleLogin} />
 
           <div className="mt-6 space-y-3">
-            {oauthError && (
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-sm text-amber-700">
-                {oauthError}
-              </div>
-            )}
             <div className="flex items-center gap-3">
-              <span className="h-px flex-1 bg-gray-200" />
-              <span className="text-xs uppercase tracking-[0.25em] text-gray-400">o</span>
-              <span className="h-px flex-1 bg-gray-200" />
+              <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
+              <span className="text-xs uppercase tracking-[0.25em] text-slate-500">o</span>
+              <span className="h-px flex-1 bg-slate-200" aria-hidden="true" />
             </div>
             <Button
               type="button"
@@ -157,85 +159,89 @@ export function LoginContent() {
               disabled={!googleAuthUrl || oauthLoading || !!oauthError}
               onClick={() => {
                 if (!googleAuthUrl) {
-                  setOauthError("Google OAuth no configurado.");
+                  setOauthError("El acceso con Google no está configurado en este entorno.");
                   return;
                 }
                 window.location.href = googleAuthUrl;
               }}
-              title={!googleAuthUrl ? "Google OAuth no configurado" : "Continuar con Google"}
+              title={!googleAuthUrl ? "Acceso con Google no configurado" : "Continuar con Google"}
             >
               <div className="flex items-center justify-center gap-3">
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white">
-                  <Image src="/google-new.svg" alt="Google" width={20} height={20} className="h-5 w-5" />
+                  <Image src="/google-new.svg" alt="" width={20} height={20} className="h-5 w-5" />
                 </span>
                 <span>{oauthLoading ? "Conectando con Google..." : "Continuar con Google"}</span>
               </div>
             </Button>
+            {oauthError && (
+              <div role="status" className="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-900">
+                {oauthError}
+              </div>
+            )}
           </div>
 
-          <div className="mt-8 pt-8 border-t border-gray-200">
-            <p className="text-sm text-gray-500 text-center mb-4">
+          <div className="mt-8 pt-6 border-t border-slate-200">
+            <p className="text-sm text-slate-600 text-center">
               ¿No tienes una cuenta?{" "}
-              <a href="#contacto" onClick={handleBack} className="text-blue-600 hover:underline">
+              <Link href="/#contacto" className="font-medium text-indigo-700 underline-offset-4 hover:underline">
                 Contacta con tu institución
-              </a>
+              </Link>
+            </p>
+            <p className="mt-3 text-xs text-slate-500 text-center">
+              Al continuar aceptas los{" "}
+              <Link href="/terminos" className="underline underline-offset-2 hover:text-slate-700">términos de uso</Link> y la{" "}
+              <Link href="/privacidad" className="underline underline-offset-2 hover:text-slate-700">política de privacidad</Link>.
             </p>
           </div>
         </div>
-      </div>
+      </main>
 
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800 p-12 flex-col justify-between text-white relative overflow-hidden">
-        <div className="absolute inset-0 opacity-20">
-          <ImageWithFallback
-            src="https://images.unsplash.com/photo-1655272427565-c64fd73298df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
-            alt="Computer Vision Technology"
-            className="w-full h-full object-cover"
-          />
-        </div>
+      <aside className="hidden lg:flex flex-1 bg-gradient-to-br from-indigo-700 via-indigo-600 to-slate-900 p-12 xl:p-16 flex-col justify-center text-white relative overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-[0.12] [background-image:radial-gradient(circle_at_1px_1px,white_1px,transparent_0)] [background-size:24px_24px]"
+          aria-hidden="true"
+        />
+        <div className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-cyan-400/30 blur-3xl" aria-hidden="true" />
 
-        <div className="relative z-10">
-          <div className="space-y-6">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0">
-                <Eye className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="mb-2">Procesamiento local</h3>
-                <p className="text-blue-100">
-                  Procesamiento local de características visuales para registrar evidencia observable autorizada.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0">
-                <Brain className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="mb-2">Inteligencia Artificial</h3>
-                <p className="text-blue-100">
-                  Inferencias basadas en señales observables, sujetas a incertidumbre y revisión humana.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0">
-                <Shield className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="mb-2">Privacidad por diseño</h3>
-                <p className="text-blue-100">
-                  En el modo predeterminado no se transmiten ni persisten imágenes o video; se procesan localmente
-                  características autorizadas.
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="relative z-10 max-w-lg">
+          <p className="text-sm font-semibold uppercase tracking-wide text-cyan-200">Antes de empezar</p>
+          <h2 className="mt-2 text-3xl font-semibold leading-tight">Tu sesión en 3 pasos</h2>
+          <p className="mt-3 mb-8 text-indigo-100">
+            Después de iniciar sesión, el curso te guiará. Ten esto listo para avanzar sin repetir la calibración.
+          </p>
+          <ol className="space-y-4">
+            {[
+              { icon: Shield, title: "Acepta el consentimiento", text: "Lee las finalidades y autoriza el uso local de la cámara." },
+              { icon: Eye, title: "Calibra con buena luz", text: "Luz de frente, rostro centrado y cabeza quieta; mueve solo los ojos." },
+              { icon: Waypoints, title: "Sigue tu curso", text: "Lecturas, videos y evaluación. La imagen se procesa en tu navegador." },
+            ].map(({ icon: Icon, title, text }, index) => (
+              <li key={title} className="flex items-start gap-4 rounded-2xl bg-white/10 p-4 ring-1 ring-white/15 backdrop-blur-sm">
+                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-700">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                  <span className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-cyan-300 text-[0.65rem] font-bold text-indigo-900">
+                    {index + 1}
+                  </span>
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold">{title}</h3>
+                  <p className="mt-0.5 text-sm text-indigo-100">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Link
+            href="/#preparacion"
+            className="mt-8 inline-flex items-center gap-2 rounded-lg text-sm font-semibold text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Ver la guía completa de preparación →
+          </Link>
+          <p className="mt-6 text-xs text-indigo-200/80">
+            Evidencia observable, no medición directa de la atención. Resultados sujetos a revisión humana.
+          </p>
         </div>
 
         {/* TODO(pr-branding): agregar testimonio verificado con autorización escrita */}
-      </div>
+      </aside>
     </div>
   );
 }

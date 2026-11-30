@@ -10,10 +10,12 @@ export default function TerminosPage() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar onNavigateToLogin={() => router.push("/login")} />
 
-      <section className="pt-28 pb-14 px-4 lg:px-2">
+      <main id="contenido-principal">
+
+      <section className="pt-28 md:pt-36 pb-14 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <div className="text-sm font-semibold text-sky-600">Términos de uso</div>
-          <h1 className="text-4xl md:text-5xl font-semibold mt-2">
+          <div className="text-sm font-semibold uppercase tracking-wide text-indigo-700">Términos de uso</div>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold mt-2 tracking-tight">
             Condiciones de uso del servicio
           </h1>
           <p className="text-slate-600 mt-4 text-lg">
@@ -23,9 +25,9 @@ export default function TerminosPage() {
         </div>
       </section>
 
-      <section className="px-4 lg:px-2 pb-16">
+      <section className="px-4 sm:px-6 pb-16">
         <div className="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-6 sm:p-8 space-y-4">
             <h2 className="text-2xl font-semibold">Uso permitido</h2>
             {/* TODO(legal/compliance): reescritura de lenguaje sobre tratamiento y consentimiento. Ver TECH_DEBT.md */}
             <ul className="space-y-2 text-sm text-slate-600 list-disc list-inside">
@@ -35,7 +37,7 @@ export default function TerminosPage() {
               <li>Prohibición de uso malicioso o no autorizado.</li>
             </ul>
           </div>
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-6 sm:p-8 space-y-4">
             <h2 className="text-2xl font-semibold">Consentimiento y datos</h2>
             {/* TODO(legal/compliance): reescritura de lenguaje sobre tratamiento y consentimiento. Ver TECH_DEBT.md */}
             <p className="text-sm text-slate-600">
@@ -54,8 +56,8 @@ export default function TerminosPage() {
         </div>
       </section>
 
-      <section className="px-4 lg:px-2 pb-20">
-        <div className="max-w-5xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
+      <section className="px-4 sm:px-6 pb-20">
+        <div className="max-w-5xl mx-auto bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-6 sm:p-8 space-y-4">
           <h2 className="text-2xl font-semibold">Responsabilidades</h2>
           <div className="grid md:grid-cols-2 gap-6 text-sm text-slate-600">
             <div className="space-y-2">
@@ -78,6 +80,8 @@ export default function TerminosPage() {
           </div>
         </div>
       </section>
+
+      </main>
 
       <Footer />
     </div>

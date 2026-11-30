@@ -8,15 +8,15 @@ function LoginPageSkeleton() {
     <div className="min-h-screen flex">
       <div className="flex-1 flex items-center justify-center p-6 sm:p-8 bg-white">
         <div className="w-full max-w-md space-y-4">
-          <div className="h-6 bg-gray-200 rounded animate-pulse" />
-          <div className="h-12 bg-gray-200 rounded animate-pulse" />
+          <div className="h-6 bg-slate-200 rounded animate-pulse" />
+          <div className="h-12 bg-slate-200 rounded animate-pulse" />
           <div className="space-y-2">
-            <div className="h-4 bg-gray-200 rounded animate-pulse" />
-            <div className="h-4 bg-gray-200 rounded animate-pulse w-2/3" />
+            <div className="h-4 bg-slate-200 rounded animate-pulse" />
+            <div className="h-4 bg-slate-200 rounded animate-pulse w-2/3" />
           </div>
         </div>
       </div>
-      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-blue-600 via-blue-700 to-indigo-800" />
+      <div className="hidden lg:flex flex-1 bg-gradient-to-br from-indigo-700 via-indigo-600 to-slate-900" />
     </div>
   );
 }

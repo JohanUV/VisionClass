@@ -10,10 +10,12 @@ export default function PrivacidadPage() {
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <Navbar onNavigateToLogin={() => router.push("/login")} />
 
-      <section className="pt-28 pb-14 px-4 lg:px-2">
+      <main id="contenido-principal">
+
+      <section className="pt-28 md:pt-36 pb-14 px-4 sm:px-6">
         <div className="max-w-5xl mx-auto">
-          <p className="text-sm font-semibold text-sky-600">Privacidad</p>
-          <h1 className="text-4xl md:text-5xl font-semibold mt-2">
+          <p className="text-sm font-semibold uppercase tracking-wide text-indigo-700">Privacidad</p>
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-semibold mt-2 tracking-tight">
             Confidencialidad y protección de datos
           </h1>
           <p className="text-slate-600 mt-4 text-lg">
@@ -25,9 +27,9 @@ export default function PrivacidadPage() {
         </div>
       </section>
 
-      <section className="px-4 lg:px-2 pb-16">
+      <section className="px-4 sm:px-6 pb-16">
         <div className="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
             <h2 className="text-2xl font-semibold">Principios que aplicamos</h2>
             {/* TODO(legal/compliance): reescritura de lenguaje sobre recopilación y tratamiento. Ver TECH_DEBT.md */}
             <ul className="space-y-2 text-sm text-slate-600 list-disc list-inside">
@@ -40,7 +42,7 @@ export default function PrivacidadPage() {
               </li>
             </ul>
           </div>
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-8 space-y-4">
+          <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-4">
             <h2 className="text-2xl font-semibold">Datos y finalidad</h2>
             {/* TODO(legal/compliance): reescritura de lenguaje sobre recopilación y tratamiento. Ver TECH_DEBT.md */}
             <p className="text-sm text-slate-600">
@@ -57,7 +59,7 @@ export default function PrivacidadPage() {
         </div>
       </section>
 
-      <section className="px-4 lg:px-2 pb-20">
+      <section className="px-4 sm:px-6 pb-20">
         <div className="max-w-5xl mx-auto bg-slate-900 text-white rounded-3xl p-6 sm:p-8 md:p-10 space-y-4">
           <h2 className="text-2xl font-semibold">Derechos del titular</h2>
           <p className="text-sm text-slate-200">
@@ -65,11 +67,14 @@ export default function PrivacidadPage() {
             También puedes revocar permisos de cámara y analítica desde la configuración.
           </p>
           <p className="text-sm text-slate-200">
-            {/* TODO(pr-branding): confirmar que el buzón existe */}
-            Para consultas de privacidad escribe a soporte@atendynex.com.
+            {/* TODO(equipo/DPO): publicar el buzón oficial de privacidad cuando esté confirmado. */}
+            Para consultas de privacidad, contacta al responsable del tratamiento de tu institución. El canal
+            oficial del proyecto se publicará próximamente.
           </p>
         </div>
       </section>
+
+      </main>
 
       <Footer />
     </div>

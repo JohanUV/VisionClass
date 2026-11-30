@@ -1,5 +1,9 @@
+import { BarChart3, Cpu, ScanEye, ShieldCheck } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
 import { SectionHeader } from "./SectionHeader";
 import { howItWorks } from "./content";
+
+const stepIcons: LucideIcon[] = [ShieldCheck, ScanEye, Cpu, BarChart3];
 
 export function HowItWorks() {
   return (
@@ -7,18 +11,30 @@ export function HowItWorks() {
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <SectionHeader eyebrow={howItWorks.eyebrow} title={howItWorks.title} align="center" />
 
-        <ol className="relative mt-12 grid gap-8 before:absolute before:bottom-8 before:left-5 before:top-8 before:w-px before:bg-border md:grid-cols-4 md:gap-5 md:before:bottom-auto md:before:left-[12.5%] md:before:right-[12.5%] md:before:top-6 md:before:h-px md:before:w-auto">
-          {howItWorks.steps.map((step, index) => (
-            <li key={step.title} className="relative grid grid-cols-[2.5rem_1fr] gap-4 md:block md:text-center">
-              <span className="relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground shadow-[0_0_0_6px_var(--muted)] md:mx-auto md:h-12 md:w-12">
-                {index + 1}
-              </span>
-              <div className="pb-2 md:mt-6">
-                <h3 className="text-base font-bold text-foreground">{step.title}</h3>
+        <ol className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {howItWorks.steps.map((step, index) => {
+            const Icon = stepIcons[index];
+            return (
+              <li
+                key={step.title}
+                className="relative flex flex-col rounded-2xl border border-border bg-white p-6 shadow-sm"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </span>
+                  <span className="text-4xl font-bold tracking-tight text-indigo-100" aria-hidden="true">
+                    0{index + 1}
+                  </span>
+                </div>
+                <h3 className="mt-5 text-base font-bold text-foreground">
+                  <span className="sr-only">Paso {index + 1}: </span>
+                  {step.title}
+                </h3>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">{step.description}</p>
-              </div>
-            </li>
-          ))}
+              </li>
+            );
+          })}
         </ol>
       </div>
     </section>

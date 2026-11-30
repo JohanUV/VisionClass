@@ -237,11 +237,6 @@ export const docs = {
     { title: "Seguridad de la plataforma", href: "/seguridad", external: false },
     { title: "Términos de uso", href: "/terminos", external: false },
     { title: "Acceso a AtenDynex", href: "/login", external: false },
-    {
-      title: "Repositorio técnico",
-      href: "https://github.com/dannyespe1/VisionClass.git",
-      external: true,
-    },
   ],
 } as const;
 

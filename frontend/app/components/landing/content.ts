@@ -13,7 +13,6 @@ export const landingNavItems: LandingNavItem[] = [
   { label: "Qué hace", href: "#que-hace" },
   { label: "Cómo funciona", href: "#como-funciona" },
   { label: "Privacidad", href: "#privacidad" },
-  { label: "Roles", href: "#roles" },
   { label: "Recursos", href: "#recursos" },
 ];
 
@@ -271,15 +270,6 @@ export const landingFooter = {
         { label: "Cómo funciona", href: "#como-funciona" },
         { label: "Privacidad", href: "#privacidad" },
         { label: "Requisitos", href: "#requisitos" },
-      ],
-    },
-    {
-      title: "Roles",
-      links: [
-        { label: "Estudiante", href: "#roles" },
-        { label: "Docente", href: "#roles" },
-        { label: "Observador", href: "#roles" },
-        { label: "Investigador", href: "#roles" },
       ],
     },
     {

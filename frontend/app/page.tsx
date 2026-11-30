@@ -7,7 +7,6 @@ import { LandingHeader } from "@/app/components/landing/LandingHeader";
 import { PreparationSection } from "@/app/components/landing/PreparationSection";
 import { PrivacySection } from "@/app/components/landing/PrivacySection";
 import { RequirementsSection } from "@/app/components/landing/RequirementsSection";
-import { RolesSection } from "@/app/components/landing/RolesSection";
 import { UseCasesSection } from "@/app/components/landing/UseCasesSection";
 import { WhatItDoes } from "@/app/components/landing/WhatItDoes";
 
@@ -25,7 +24,6 @@ export default function Page() {
         <Hero />
         <PreparationSection />
         <HowItWorks />
-        <RolesSection />
         <WhatItDoes />
         <PrivacySection />
         <RequirementsSection />
